@@ -1,0 +1,495 @@
+import { ArrowRight, Mic, Sparkles, Volume2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AFFIX_WORDS,
+  BLENDING_WORDS,
+  PHONEME_CATALOG,
+  type BlendingWord,
+} from '../data/phonics';
+import { listRecordingKeys } from '../utils/audioStore';
+import { playSuccess, playTap, playTryAgain } from '../utils/sfx';
+import { speakPhoneme, speakText, stopSpeaking, type SpeakOptions } from '../utils/speech';
+import { createSwipeHandlers } from '../utils/swipe';
+import { CardWheel } from './CardWheel';
+import { DiceGamePanel } from './DiceGamePanel';
+import { WordWheelPanel } from './WordWheelPanel';
+
+interface Props {
+  audioOptions: SpeakOptions;
+  sfxMuted: boolean;
+  onEarnStar: (itemId: string) => void;
+  onOpenVoiceStudio: () => void;
+}
+
+type PhonicsMode = 'blend' | 'sounds' | 'affixes' | 'quiz' | 'die' | 'wheel';
+type BlendFilter = 'all' | BlendingWord['level'];
+type PhonemeFilter = 'all' | 'vowels' | 'consonants' | 'diphthongs' | 'digraphs' | 'r-controlled';
+
+const DIPHTHONG_IDS = new Set(['ow', 'oi', 'oo']);
+
+function getPhonemeGroup(item: (typeof PHONEME_CATALOG)[number]): Exclude<PhonemeFilter, 'all'> {
+  if (item.category === 'Short Vowels' || item.category === 'Long Vowels') return 'vowels';
+  if (item.category === 'Consonants') return 'consonants';
+  if (item.category === 'R-Controlled') return 'r-controlled';
+  if (DIPHTHONG_IDS.has(item.id)) return 'diphthongs';
+  return 'digraphs';
+}
+
+const LONG_VOWEL_DISPLAY: Record<string, string> = {
+  a_e: 'ā',
+  i_e: 'ī',
+  o_e: 'ō',
+  u_e: 'ū',
+  ee: 'ēe',
+  ai: 'āi',
+  oa: 'ōa',
+};
+
+function formatGraphemeVisual(grapheme: string): { text: string; isDigraph: boolean; isLong: boolean } {
+  if (grapheme in LONG_VOWEL_DISPLAY) {
+    const text = LONG_VOWEL_DISPLAY[grapheme];
+    return { text, isDigraph: text.length > 1, isLong: true };
+  }
+  return { text: grapheme, isDigraph: grapheme.length > 1, isLong: false };
+}
+
+export function PhonicsModule({
+  audioOptions,
+  sfxMuted,
+  onEarnStar,
+  onOpenVoiceStudio,
+}: Props) {
+  const [mode, setMode] = useState<PhonicsMode>('blend');
+  const [blendFilter, setBlendFilter] = useState<BlendFilter>('all');
+  const [phonemeFilter, setPhonemeFilter] = useState<PhonemeFilter>('all');
+  const [wordIdx, setWordIdx] = useState(0);
+  const [activePhonemeIdx, setActivePhonemeIdx] = useState<number | null>(null);
+  const [quizIdx, setQuizIdx] = useState(0);
+  const [quizFeedback, setQuizFeedback] = useState<'idle' | 'correct' | 'wrong'>('idle');
+  const [recordedKeys, setRecordedKeys] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    listRecordingKeys().then((keys) => setRecordedKeys(new Set(keys)));
+  }, [mode]);
+
+  useEffect(() => {
+    return () => {
+      stopSpeaking();
+    };
+  }, []);
+
+  const filteredWords = useMemo(
+    () =>
+      blendFilter === 'all'
+        ? BLENDING_WORDS
+        : BLENDING_WORDS.filter((w) => w.level === blendFilter),
+    [blendFilter]
+  );
+
+  const currentWord = filteredWords[wordIdx % filteredWords.length];
+  const quizTarget = BLENDING_WORDS[quizIdx % BLENDING_WORDS.length];
+
+  const quizChoices = useMemo(() => {
+    const others = BLENDING_WORDS.filter((w) => w.id !== quizTarget.id).slice(0, 3);
+    return [quizTarget, ...others].sort((a, b) => a.word.localeCompare(b.word));
+  }, [quizTarget]);
+
+  const handleTapPhoneme = (phoneme: string, idx: number) => {
+    if (activePhonemeIdx === idx) {
+      stopSpeaking();
+      setActivePhonemeIdx(null);
+      return;
+    }
+    setActivePhonemeIdx(idx);
+    speakPhoneme(phoneme, { ...audioOptions, loop: true });
+  };
+
+  const handleBlendWord = () => {
+    stopSpeaking();
+    setActivePhonemeIdx(null);
+    playTap(sfxMuted);
+    speakText(currentWord.word, {
+      ...audioOptions,
+      rate: Math.max(0.75, (audioOptions.rate ?? 0.9) - 0.1),
+    });
+    onEarnStar(currentWord.id);
+  };
+
+  const handleStepWord = (delta: number) => {
+    stopSpeaking();
+    playTap(sfxMuted);
+    setActivePhonemeIdx(null);
+    setWordIdx((prev) => (prev + delta + filteredWords.length) % filteredWords.length);
+  };
+
+  const handleSelectWord = (nextIdx: number) => {
+    stopSpeaking();
+    playTap(sfxMuted);
+    setActivePhonemeIdx(null);
+    setWordIdx(nextIdx);
+  };
+
+  const swipe = createSwipeHandlers(
+    () => handleStepWord(1),
+    () => handleStepWord(-1)
+  );
+
+  const handleQuizPick = (pickedId: string) => {
+    if (pickedId === quizTarget.id) {
+      playSuccess(sfxMuted);
+      setQuizFeedback('correct');
+      onEarnStar(`quiz-${quizTarget.id}`);
+      speakText(`Great job! ${quizTarget.word}`, audioOptions);
+      setTimeout(() => {
+        setQuizFeedback('idle');
+        setQuizIdx((prev) => prev + 1);
+      }, 1100);
+    } else {
+      playTryAgain(sfxMuted);
+      setQuizFeedback('wrong');
+    }
+  };
+
+  return (
+    <section aria-labelledby="phonics-heading" className="module-panel">
+      <div className="module-header">
+        <div>
+          <h2 id="phonics-heading">Phonics, Blending & Affixes (Ages 4–8)</h2>
+          <p className="module-sub">
+            44 phonemes, {BLENDING_WORDS.length} blending words & {AFFIX_WORDS.length} prefixes/suffixes.
+          </p>
+        </div>
+        <button type="button" className="secondary-btn" onClick={onOpenVoiceStudio}>
+          <Mic size={16} aria-hidden="true" /> Record Sounds
+        </button>
+      </div>
+
+      <div className="pill-row" role="tablist" aria-label="Phonics modes">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'blend'}
+          className={`pill-btn ${mode === 'blend' ? 'is-active' : ''}`}
+          onClick={() => {
+            playTap(sfxMuted);
+            setMode('blend');
+          }}
+        >
+          🧩 Tap & Blend
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'sounds'}
+          className={`pill-btn ${mode === 'sounds' ? 'is-active' : ''}`}
+          onClick={() => {
+            playTap(sfxMuted);
+            setMode('sounds');
+          }}
+        >
+          🗣️ 44 Phonemes
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'affixes'}
+          className={`pill-btn ${mode === 'affixes' ? 'is-active' : ''}`}
+          onClick={() => {
+            playTap(sfxMuted);
+            setMode('affixes');
+          }}
+        >
+          🧱 Prefixes & Suffixes
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'quiz'}
+          className={`pill-btn ${mode === 'quiz' ? 'is-active' : ''}`}
+          onClick={() => {
+            playTap(sfxMuted);
+            setMode('quiz');
+            setQuizFeedback('idle');
+            speakText(quizTarget.word, audioOptions);
+          }}
+        >
+          🎯 Sound Quiz
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'die'}
+          className={`pill-btn ${mode === 'die' ? 'is-active' : ''}`}
+          onClick={() => {
+            stopSpeaking();
+            playTap(sfxMuted);
+            setMode('die');
+          }}
+        >
+          🎲 Letter Die
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'wheel'}
+          className={`pill-btn ${mode === 'wheel' ? 'is-active' : ''}`}
+          onClick={() => {
+            stopSpeaking();
+            playTap(sfxMuted);
+            setMode('wheel');
+          }}
+        >
+          🎡 Word Wheel
+        </button>
+      </div>
+
+      {mode === 'blend' && (
+        <>
+          <div className="pill-row" role="group" aria-label="Phonics pattern filter">
+            {(
+              [
+                ['all', 'All'],
+                ['cvc', 'CVC'],
+                ['blends', 'Blends'],
+                ['digraphs', 'Digraphs'],
+                ['silent-e', 'Silent-E'],
+                ['vowel-teams', 'Vowel Teams'],
+                ['r-controlled', 'R-Controlled'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`pill-btn small-pill ${blendFilter === id ? 'is-active' : ''}`}
+                onClick={() => {
+                  playTap(sfxMuted);
+                  setBlendFilter(id);
+                  setWordIdx(0);
+                  setActivePhonemeIdx(null);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="card-stage" {...swipe}>
+            <div className="blend-card">
+              <span className="level-badge">{currentWord.level.toUpperCase()}</span>
+              <span className="hero-emoji" aria-hidden="true">
+                {currentWord.emoji}
+              </span>
+
+              <div className="phoneme-row" role="group" aria-label="Tap each sound">
+                {currentWord.phonemes.map((ph, idx) => {
+                  const visual = formatGraphemeVisual(ph);
+                  return (
+                    <button
+                      key={`${currentWord.id}-${idx}`}
+                      type="button"
+                      className={`phoneme-tile ${activePhonemeIdx === idx ? 'is-lit' : ''} ${
+                        visual.isLong ? 'is-long-vowel' : ''
+                      }`}
+                      onClick={() => handleTapPhoneme(ph, idx)}
+                      aria-label={`Sound ${ph}`}
+                    >
+                      <span
+                        className={`phoneme-text reading-font ${
+                          visual.isDigraph ? 'digraph-joined' : ''
+                        }`}
+                      >
+                        {visual.text}
+                      </span>
+                      <span className="sound-dot" aria-hidden="true" />
+                    </button>
+                  );
+                })}
+                {currentWord.level === 'silent-e' && (
+                  <span
+                    className="silent-letter-tile reading-font"
+                    title="Silent e (helps the vowel say its name)"
+                    aria-label="Silent e"
+                  >
+                    e
+                  </span>
+                )}
+              </div>
+
+              <div className="blend-arrow" aria-hidden="true">
+                <span className="arrow-line" />
+                <ArrowRight size={22} />
+              </div>
+
+              <button type="button" className="primary-action-btn" onClick={handleBlendWord}>
+                <Volume2 size={20} aria-hidden="true" /> Blend: “{currentWord.word}”
+              </button>
+
+              <button
+                type="button"
+                className="sentence-pill"
+                onClick={() => speakText(currentWord.sentence, audioOptions)}
+              >
+                “{currentWord.sentence}”
+              </button>
+            </div>
+          </div>
+
+          <CardWheel
+            items={filteredWords.map((w) => ({ id: w.id, label: w.word, emoji: w.emoji }))}
+            activeIndex={wordIdx % filteredWords.length}
+            onSelect={handleSelectWord}
+            ariaLabel="Blending words wheel"
+          />
+        </>
+      )}
+
+      {mode === 'sounds' && (
+        <>
+          <div className="pill-row" role="group" aria-label="Phoneme categories">
+            {(
+              [
+                ['all', 'All (44)'],
+                ['vowels', 'Vowels'],
+                ['consonants', 'Consonants'],
+                ['diphthongs', 'Diphthongs'],
+                ['digraphs', 'Digraphs'],
+                ['r-controlled', 'R-Controlled'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`pill-btn small-pill ${phonemeFilter === id ? 'is-active' : ''}`}
+                onClick={() => {
+                  playTap(sfxMuted);
+                  setPhonemeFilter(id);
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="sound-grid">
+            {PHONEME_CATALOG.filter(
+              (item) => phonemeFilter === 'all' || getPhonemeGroup(item) === phonemeFilter
+            ).map((item) => {
+              const hasCustom = recordedKeys.has(`phoneme:${item.id}`);
+              const group = getPhonemeGroup(item);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`sound-card sound-${group} ${hasCustom ? 'has-recording' : ''}`}
+                  onClick={() => {
+                    playTap(sfxMuted);
+                    speakPhoneme(item.id, audioOptions);
+                    onEarnStar(`ph-${item.id}`);
+                  }}
+                >
+                  {hasCustom && (
+                    <span className="recorded-dot" title="Custom recording saved">
+                      🎙️
+                    </span>
+                  )}
+                  <span className="sound-letter reading-font">{item.grapheme}</span>
+                  <span className="sound-cue">{item.soundCue}</span>
+                  <span className="sound-keyword">
+                    <span aria-hidden="true">{item.emoji}</span> {item.exampleWord}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {mode === 'affixes' && (
+        <div className="affix-grid">
+          {AFFIX_WORDS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="affix-card"
+              onClick={() => {
+                playTap(sfxMuted);
+                speakText(`${item.word}. ${item.meaning}.`, audioOptions);
+                onEarnStar(item.id);
+              }}
+            >
+              <span className="level-badge">{item.type.toUpperCase()}</span>
+              <span className="affix-word">{item.word}</span>
+              <span className="affix-parts">
+                {item.type === 'prefix'
+                  ? `${item.affix} + ${item.base}`
+                  : `${item.base} + ${item.affix}`}
+              </span>
+              <span className="affix-meaning">{item.meaning}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {mode === 'quiz' && (
+        <div className="quiz-panel">
+          <button
+            type="button"
+            className="primary-action-btn"
+            onClick={() => speakText(quizTarget.word, audioOptions)}
+          >
+            <Volume2 size={20} aria-hidden="true" /> Hear the Word
+          </button>
+
+          <div className="choice-grid">
+            {quizChoices.map((choice) => (
+              <button
+                key={choice.id}
+                type="button"
+                className="choice-card"
+                onClick={() => handleQuizPick(choice.id)}
+              >
+                <span className="choice-emoji" aria-hidden="true">
+                  {choice.emoji}
+                </span>
+                <span className="choice-word">{choice.word}</span>
+              </button>
+            ))}
+          </div>
+
+          <div className="quiz-feedback" aria-live="polite">
+            {quizFeedback === 'correct' && (
+              <span className="feedback-good">
+                <Sparkles size={18} aria-hidden="true" /> Awesome! You found “{quizTarget.word}”!
+              </span>
+            )}
+            {quizFeedback === 'wrong' && (
+              <span className="feedback-retry">Almost! Tap “Hear the Word” and try again.</span>
+            )}
+          </div>
+        </div>
+      )}
+      {mode === 'die' && (
+        <DiceGamePanel
+          group="ages-4-6"
+          audioOptions={audioOptions}
+          sfxMuted={sfxMuted}
+          onEarnStar={onEarnStar}
+        />
+      )}
+
+      {mode === 'wheel' && (
+        <WordWheelPanel
+          pool={BLENDING_WORDS.map((w) => ({
+            id: w.id,
+            word: w.word,
+            prompt: `Sound out and read "${w.word}"!`,
+            hint: `Example: "${w.sentence}"`,
+          }))}
+          audioOptions={audioOptions}
+          sfxMuted={sfxMuted}
+          onEarnStar={onEarnStar}
+        />
+      )}
+    </section>
+  );
+}

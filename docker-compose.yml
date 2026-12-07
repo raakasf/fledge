@@ -1,0 +1,9 @@
+services:
+  fledge:
+    build: .
+    container_name: fledge
+    restart: unless-stopped
+    ports:
+      - "9090:80"
+    volumes:
+      - ./recordings:/app/recordings
