@@ -361,6 +361,100 @@ button {
   color: #0f172a;
 }
 
+.blend-card-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.spell-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+}
+
+.spell-slots-row,
+.spell-bank-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.spell-slot {
+  min-width: 46px;
+  height: 54px;
+  padding: 0 0.6rem;
+  border-radius: 0.9rem;
+  border: 2.5px dashed #cbd5e1;
+  background: #f8fafc;
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.spell-slot.is-filled {
+  border-style: solid;
+  border-color: var(--stage-accent);
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.spell-slot.is-correct {
+  border-color: #16a34a;
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.spell-slot.is-wrong {
+  border-color: #dc2626;
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.spell-tile {
+  min-width: 44px;
+  height: 48px;
+  padding: 0 0.7rem;
+  border-radius: 0.85rem;
+  border: 2px solid var(--border);
+  background: #ffffff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #0f172a;
+  box-shadow: 0 3px 0 #e2e8f0;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.spell-tile:hover:not(:disabled) {
+  border-color: var(--stage-accent);
+  background: var(--stage-soft);
+  transform: translateY(-1px);
+}
+
+.spell-tile.is-used {
+  opacity: 0.3;
+  box-shadow: none;
+  cursor: default;
+}
+
+.spell-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-height: 32px;
+}
+
 .phoneme-row {
   display: flex;
   flex-wrap: nowrap;
