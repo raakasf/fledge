@@ -1,0 +1,168 @@
+import { X } from 'lucide-react';
+import { useEffect, useId, useRef } from 'react';
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function HelpModal({ open, onClose }: Props) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    if (open && !dlg.open) {
+      dlg.showModal();
+    } else if (!open && dlg.open) {
+      dlg.close();
+    }
+  }, [open]);
+
+  return (
+    <dialog ref={dialogRef} className="settings-dialog" aria-labelledby={titleId} onClose={onClose}>
+      <div className="dialog-header">
+        <div>
+          <h2 id={titleId}>🐣 About Fledge & Parent Guide</h2>
+          <p className="module-sub">Learn together with parents first, then fly free!</p>
+        </div>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label="Close help">
+          <X size={20} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="help-body">
+        <div className="help-card">
+          <h3>💛 Why We Built Fledge</h3>
+          <p>
+            Kids start out needing a parent right beside them to read every word. Fledge was created
+            so anyone can use it for free—with no ads, no subscription model, and a strong emphasis
+            on privacy—to help you guide your child step by step until they no longer need you to
+            read for them and can take off on their own.
+          </p>
+          <p>
+            Giving a phone or tablet to a child is a very personal decision, and adult supervision
+            is always recommended. You don’t even have to hand over the device—you can hold the
+            phone or tablet and tap through everything for them while they read and play alongside
+            you.
+          </p>
+          <p>
+            <strong>No account needed:</strong> Because Fledge has no login or cloud tracking, your
+            stars, settings, and voice recordings are saved directly on this device in your browser.
+            Closing the tab is completely fine—just avoid using Private/Incognito mode or clearing
+            site data for this page, and stick to the same browser and device to keep your
+            progress.
+          </p>
+          <p>
+            <strong>Acknowledgements:</strong> Inspired by classic phonics-first approaches such as{' '}
+            <em>Teach Your Child to Read in 100 Easy Lessons</em> and traditional sight word flash
+            cards. Fledge is an independent, free project and is not affiliated with or endorsed by
+            their authors or publishers.
+          </p>
+        </div>
+
+        <div className="help-card">
+          <h3>🪜 How to Use Fledge</h3>
+          <p>
+            <strong>Lessons vs. Topics:</strong> A <strong>Lesson</strong> is a full learning unit
+            (there are 10 progressive lessons in <em>Phonics, Blending &amp; Affixes</em>), and each{' '}
+            <strong>Topic</strong> is one small step inside that lesson—like a set of sounds, a{' '}
+            <em>Blend Sounds</em> practice, or a <em>Story Time</em>.
+          </p>
+          <p>
+            <strong>Device tip:</strong> A tablet (or larger screen) is preferred over a phone—the
+            bigger letters and cards are much easier for little eyes to read alongside you.
+          </p>
+          <ol>
+            <li>
+              <strong>Pick a lesson, then a topic:</strong> Start with Lesson 1 and tap the first
+              sounds topic.
+            </li>
+            <li>
+              <strong>Say each sound for 3–5 seconds:</strong> Hold continuous sounds smoothly (like{' '}
+              <code>/m/</code>, <code>/s/</code>, <code>/a/</code>) and have your child say the
+              sound with you until they know it comfortably.
+            </li>
+            <li>
+              <strong>Move to Blend Sounds:</strong> After your child has mastered the sounds, open{' '}
+              <strong>Blend Sounds</strong> to practice putting those sounds together into words,
+              then try the <strong>Mini Read</strong> or <strong>Story Time</strong>.
+            </li>
+            <li>
+              <strong>Praise, patience, hugs &amp; kisses:</strong> Learning to read can feel hard
+              and frustrating for little ones. Celebrate every try, stop before anyone gets
+              frustrated, and remember that hugs and kisses work very well!
+            </li>
+          </ol>
+        </div>
+
+        <div className="help-card">
+          <h3>📅 Daily Rhythm, Progression &amp; Sticker Rewards</h3>
+          <ul>
+            <li>
+              <strong>Go slow:</strong> Do just <strong>1 topic per day</strong> (5–10 minutes) so
+              it always feels like play, never a chore.
+            </li>
+            <li>
+              <strong>Follow the steps &amp; revisit:</strong>{' '}
+              <strong>Phonics, Blending &amp; Affixes</strong> is Step 1—split into{' '}
+              <strong>10 lessons</strong>, where each <strong>topic</strong> is a subsection. Keep
+              practicing the same sounds until your child has learned them.{' '}
+              <a
+                href="https://en.wikipedia.org/wiki/Spaced_repetition"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <strong>Spaced repetition</strong>
+              </a>{' '}
+              works wonders, so revisiting earlier topics and lessons is encouraged. Only use{' '}
+              <strong>Blend Sounds</strong> after mastering all the sounds in a lesson, and then
+              proceed to mini reads or stories.
+            </li>
+            <li>
+              <strong>Practice during travel or free time:</strong> Play quick letter-sound or
+              blending games out loud during car rides, walks, or wait times—kids love practicing
+              sounds without a screen too!
+            </li>
+            <li>
+              <strong>Celebrate with a sticker:</strong> Reward your child with a real sticker or
+              high-five after finishing a topic, and celebrate with a little surprise for major
+              milestones!
+            </li>
+          </ul>
+        </div>
+
+        <div className="help-card">
+          <h3>🎬 Story Scenes &amp; Silly Questions</h3>
+          <p>
+            In <strong>Story Time</strong>, the animated scene stays hidden until you tap{' '}
+            <strong>Reveal Story Scene</strong>. Have your child read the words first (so they
+            don’t guess from the picture!), then reveal the scene together, talk about what is
+            happening, and ask silly or fun questions about the story!
+          </p>
+        </div>
+
+        <div className="help-card">
+          <h3>🎙️ Why Record Your Own Voice?</h3>
+          <p>
+            Children learn faster and stay more engaged when they hear a parent’s warm, familiar
+            voice instead of stock computer audio. Plus, continuous phonics sounds like{' '}
+            <code>/m/</code>, <code>/s/</code>, <code>/a/</code>, and <code>/sh/</code> work best
+            when held smoothly for <strong>3–5 seconds</strong> (in{' '}
+            <strong>⚙️ → Record Sounds</strong>)—something synthetic TTS can’t do naturally.
+          </p>
+        </div>
+
+        <div className="help-card">
+          <h3>🎲 Fun Revision Games</h3>
+          <p>
+            The <strong>Quiz</strong>, <strong>Wheel</strong>, and <strong>Letter Die</strong>{' '}
+            activities are meant to be playful <strong>revisions and fun games</strong> for kids—use
+            them anytime to review sounds together and keep learning lighthearted.
+          </p>
+        </div>
+      </div>
+    </dialog>
+  );
+}

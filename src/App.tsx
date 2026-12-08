@@ -1,6 +1,7 @@
-import { RotateCcw, Settings, Star, Volume2, VolumeX } from 'lucide-react';
+import { Download, HelpCircle, RotateCcw, Settings, Star, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ExplorersModule } from './components/ExplorersModule';
+import { HelpModal } from './components/HelpModal';
 import { MathModule } from './components/MathModule';
 import { PhonicsModule } from './components/PhonicsModule';
 import { SettingsModal } from './components/SettingsModal';
@@ -14,6 +15,7 @@ export function App() {
   const [progress, setProgress] = useState<ProgressState>(() => loadProgress());
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<'audio' | 'recorder'>('audio');
+  const [helpOpen, setHelpOpen] = useState(true);
   const mainRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -91,9 +93,17 @@ export function App() {
         </div>
 
         <div className="header-controls">
-          <div className="star-counter" aria-label={`Total stars earned: ${progress.stars}`}>
+          <div
+            className="star-counter"
+            tabIndex={0}
+            title="Total stars earned across lessons, cards & games"
+            aria-label={`Total stars earned: ${progress.stars}`}
+          >
             <Star size={20} fill="#f59e0b" color="#d97706" aria-hidden="true" />
             <span>{progress.stars}</span>
+            <span className="star-tooltip" role="tooltip">
+              ⭐ Stars earned! Reward kids with a sticker at milestones.
+            </span>
           </div>
 
           <button
@@ -110,11 +120,32 @@ export function App() {
             )}
           </button>
 
+          <a
+            href={`${import.meta.env.BASE_URL}fledge-flashcards.pdf`}
+            download="fledge-flashcards.pdf"
+            className="icon-btn"
+            aria-label="Download printable flashcards PDF"
+            title="Download Printable Flashcards (PDF)"
+          >
+            <Download size={20} aria-hidden="true" />
+          </a>
+
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={() => setHelpOpen(true)}
+            aria-label="About Fledge and Parent Guide"
+            title="Parent Guide & Tips"
+          >
+            <HelpCircle size={20} aria-hidden="true" />
+          </button>
+
           <button
             type="button"
             className="icon-btn"
             onClick={() => openSettings('audio')}
             aria-label="Open settings and voice recorder"
+            title="Settings & Voice Studio"
           >
             <Settings size={20} aria-hidden="true" />
           </button>
@@ -124,6 +155,7 @@ export function App() {
             className="icon-btn"
             onClick={resetProgress}
             aria-label="Reset progress"
+            title="Reset stars & progress"
           >
             <RotateCcw size={18} aria-hidden="true" />
           </button>
@@ -199,6 +231,8 @@ export function App() {
         onUpdate={(patch) => setProgress((prev) => ({ ...prev, ...patch }))}
         onClose={() => setSettingsOpen(false)}
       />
+
+      <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 }

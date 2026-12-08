@@ -113,7 +113,6 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
       setSpinning(false);
       setWinner(picked);
       playCelebrate(sfxMuted);
-      speakText(picked.word, audioOptions);
       requestAnimationFrame(() => {
         winnerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       });

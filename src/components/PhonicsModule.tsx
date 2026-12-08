@@ -1,4 +1,4 @@
-import { ArrowRight, Mic, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowRight, Mic, Shuffle, Sparkles, Volume2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   AFFIX_WORDS,
@@ -12,6 +12,7 @@ import { speakPhoneme, speakText, stopSpeaking, type SpeakOptions } from '../uti
 import { createSwipeHandlers } from '../utils/swipe';
 import { CardWheel } from './CardWheel';
 import { DiceGamePanel } from './DiceGamePanel';
+import { LessonsPanel } from './LessonsPanel';
 import { WordWheelPanel } from './WordWheelPanel';
 
 interface Props {
@@ -21,7 +22,7 @@ interface Props {
   onOpenVoiceStudio: () => void;
 }
 
-type PhonicsMode = 'blend' | 'sounds' | 'affixes' | 'quiz' | 'die' | 'wheel';
+type PhonicsMode = 'start' | 'blend' | 'sounds' | 'affixes' | 'quiz' | 'die' | 'wheel';
 type BlendFilter = 'all' | BlendingWord['level'];
 type PhonemeFilter = 'all' | 'vowels' | 'consonants' | 'diphthongs' | 'digraphs' | 'r-controlled';
 
@@ -59,7 +60,7 @@ export function PhonicsModule({
   onEarnStar,
   onOpenVoiceStudio,
 }: Props) {
-  const [mode, setMode] = useState<PhonicsMode>('blend');
+  const [mode, setMode] = useState<PhonicsMode>('start');
   const [blendFilter, setBlendFilter] = useState<BlendFilter>('all');
   const [phonemeFilter, setPhonemeFilter] = useState<PhonemeFilter>('all');
   const [wordIdx, setWordIdx] = useState(0);
@@ -129,6 +130,19 @@ export function PhonicsModule({
     setWordIdx(nextIdx);
   };
 
+  const handleRandomizeWord = () => {
+    stopSpeaking();
+    playTap(sfxMuted);
+    setActivePhonemeIdx(null);
+    if (filteredWords.length <= 1) return;
+    const current = wordIdx % filteredWords.length;
+    let next = Math.floor(Math.random() * filteredWords.length);
+    if (next === current) {
+      next = (current + 1) % filteredWords.length;
+    }
+    setWordIdx(next);
+  };
+
   const swipe = createSwipeHandlers(
     () => handleStepWord(1),
     () => handleStepWord(-1)
@@ -164,7 +178,20 @@ export function PhonicsModule({
         </button>
       </div>
 
-      <div className="pill-row" role="tablist" aria-label="Phonics modes">
+      <div className="mode-tabs-bar" role="tablist" aria-label="Phonics modes">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === 'start'}
+          className={`pill-btn ${mode === 'start' ? 'is-active' : ''}`}
+          onClick={() => {
+            stopSpeaking();
+            playTap(sfxMuted);
+            setMode('start');
+          }}
+        >
+          🌟 Start Here (10 Lessons)
+        </button>
         <button
           type="button"
           role="tab"
@@ -242,6 +269,14 @@ export function PhonicsModule({
           🎡 Word Wheel
         </button>
       </div>
+
+      {mode === 'start' && (
+        <LessonsPanel
+          audioOptions={audioOptions}
+          sfxMuted={sfxMuted}
+          onEarnStar={onEarnStar}
+        />
+      )}
 
       {mode === 'blend' && (
         <>
@@ -332,6 +367,16 @@ export function PhonicsModule({
                 “{currentWord.sentence}”
               </button>
             </div>
+
+            <button
+              type="button"
+              className="nav-circle-btn"
+              onClick={handleRandomizeWord}
+              aria-label="Randomize word"
+              title="Randomize word"
+            >
+              <Shuffle size={20} aria-hidden="true" />
+            </button>
           </div>
 
           <CardWheel
