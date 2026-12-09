@@ -355,10 +355,12 @@ export async function speakPhoneme(
   const result = await playOnce();
 
   if (loop && gen === loopGeneration && (result === 'recording' || result === 'static')) {
+    let remaining = 2; // already played once above -> 3 times total
     const scheduleNext = () => {
-      if (gen !== loopGeneration) return;
+      if (gen !== loopGeneration || remaining <= 0) return;
       loopTimer = setTimeout(async () => {
         if (gen !== loopGeneration) return;
+        remaining -= 1;
         await playOnce();
         scheduleNext();
       }, 420);

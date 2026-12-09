@@ -20,8 +20,28 @@ export function HelpModal({ open, onClose }: Props) {
     }
   }, [open]);
 
+  const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
+    const dlg = dialogRef.current;
+    if (!dlg) return;
+    const rect = dlg.getBoundingClientRect();
+    const clickedOutside =
+      e.clientX < rect.left ||
+      e.clientX > rect.right ||
+      e.clientY < rect.top ||
+      e.clientY > rect.bottom;
+    if (clickedOutside) {
+      onClose();
+    }
+  };
+
   return (
-    <dialog ref={dialogRef} className="settings-dialog" aria-labelledby={titleId} onClose={onClose}>
+    <dialog
+      ref={dialogRef}
+      className="settings-dialog"
+      aria-labelledby={titleId}
+      onClose={onClose}
+      onClick={handleBackdropClick}
+    >
       <div className="dialog-header">
         <div>
           <h2 id={titleId}>🐣 About Fledge & Parent Guide</h2>
@@ -33,6 +53,7 @@ export function HelpModal({ open, onClose }: Props) {
       </div>
 
       <div className="help-body">
+        <p className="help-notice">PLEASE READ THESE INSTRUCTIONS BEFORE STARTING</p>
         <div className="help-card">
           <h3>💛 Why We Built Fledge</h3>
           <p>
@@ -80,6 +101,11 @@ export function HelpModal({ open, onClose }: Props) {
             your phone or tablet.
           </p>
           <ol>
+            <li>
+              <strong>Preview &amp; practice beforehand:</strong> Run through the lesson or topic
+              on your own for a minute first so you’re comfortable with each sound before sitting
+              down with your child.
+            </li>
             <li>
               <strong>Pick a lesson, then a topic:</strong> Start with Lesson 1 and tap the first
               sounds topic.
@@ -174,6 +200,32 @@ export function HelpModal({ open, onClose }: Props) {
             when held smoothly for <strong>3–5 seconds</strong> (in{' '}
             <strong>⚙️ → Record Sounds</strong>)—something synthetic TTS can’t do naturally.
           </p>
+          <p>
+            <strong>Spot an incorrect sound?</strong> Built-in computer voices can occasionally
+            mispronounce a sound or short word. Parents should model the correct sound directly (or
+            record your own in <strong>⚙️ → Record Sounds</strong>) and tap the{' '}
+            <strong>Send Feedback (✉️)</strong> button at the top to report it so we can fix it!
+          </p>
+          <p>
+            <strong>For parents:</strong>{' '}
+            <a
+              href="https://youtu.be/xG4q5_TLHRw"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              watch the author of “Teach Your Child to Read in 100 Easy Lessons” demonstrate the
+              sounds on YouTube
+            </a>{' '}
+            •{' '}
+            <a
+              href="https://startreading.com/videos-supplementary-material_v1/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              more resources for parents
+            </a>
+            .
+          </p>
         </div>
 
         <div className="help-card">
@@ -183,6 +235,12 @@ export function HelpModal({ open, onClose }: Props) {
             activities are meant to be playful <strong>revisions and fun games</strong> for kids—use
             them anytime to review sounds together and keep learning lighthearted.
           </p>
+        </div>
+
+        <div className="help-footer">
+          <button type="button" className="primary-action-btn" onClick={onClose}>
+            Got It, Let’s Start! 👍
+          </button>
         </div>
       </div>
     </dialog>

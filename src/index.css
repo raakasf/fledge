@@ -1569,6 +1569,25 @@ button {
   gap: 0.85rem;
 }
 
+.help-notice {
+  margin: 0;
+  padding: 0.65rem 0.9rem;
+  border-radius: 0.85rem;
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  color: #92400e;
+  font-weight: 800;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.help-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.35rem;
+}
+
 .help-card {
   padding: 0.9rem 1rem;
   border-radius: 1rem;
