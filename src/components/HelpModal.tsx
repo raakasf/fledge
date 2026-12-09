@@ -77,9 +77,16 @@ export function HelpModal({ open, onClose }: Props) {
           </p>
           <p>
             <strong>Acknowledgements:</strong> Inspired by classic phonics-first approaches such as{' '}
-            <em>Teach Your Child to Read in 100 Easy Lessons</em> and traditional sight word flash
-            cards. Fledge is an independent, free project and is not affiliated with or endorsed by
-            their authors or publishers.
+            <a
+              href="https://www.amazon.com/Teach-Your-Child-Read-Lessons/dp/B0C5NSD681"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <em>Teach Your Child to Read in 100 Easy Lessons</em>
+            </a>{' '}
+            (regular link—we do not earn anything or benefit from it) and traditional sight word
+            flash cards. Fledge is an independent, free project and is not affiliated with or
+            endorsed by their authors or publishers.
           </p>
         </div>
 
@@ -116,14 +123,23 @@ export function HelpModal({ open, onClose }: Props) {
               sound with you until they know it comfortably.
             </li>
             <li>
-              <strong>Move to Blend Sounds:</strong> After your child has mastered the sounds, open{' '}
-              <strong>Blend Sounds</strong> to practice putting those sounds together into words,
-              then try the <strong>Mini Read</strong> or <strong>Story Time</strong>.
+              <strong>Move to Blend Sounds (continuous, in one breath):</strong> After your child
+              has mastered the sounds, open <strong>Blend Sounds</strong> to put them together into
+              words. The sounds should flow continuously in <strong>one breath with no break</strong>{' '}
+              between them (e.g., <em>“mmmaaat” → “mat”</em>). If your child pauses or misses a
+              sound, gently <strong>correct them immediately</strong> and have them try again right
+              away.
             </li>
             <li>
               <strong>Praise, patience, hugs &amp; kisses:</strong> Learning to read can feel hard
               and frustrating for little ones. Celebrate every try, stop before anyone gets
               frustrated, and remember that hugs and kisses work very well!
+            </li>
+            <li>
+              <strong>Watch for 🤡 Funny Words:</strong> Some words (like <em>to</em>, <em>of</em>,{' '}
+              <em>said</em>, <em>was</em>) don’t quite match the letter sounds we’ve learned yet.
+              Call them <strong>Funny Words</strong> together—smile, tell your child how we say
+              the word, and keep reading!
             </li>
           </ol>
         </div>
@@ -181,9 +197,22 @@ export function HelpModal({ open, onClose }: Props) {
           <p>
             In <strong>Story Time</strong>, the animated scene stays hidden until you tap{' '}
             <strong>Reveal Story Scene</strong>. Have your child read the words first (so they
-            don’t guess from the picture!), then reveal the scene together, talk about what is
-            happening, and ask silly or fun questions about the story!
+            don’t guess from the picture!), then reveal the scene together and talk about what is
+            happening.
           </p>
+          <ul>
+            <li>
+              <strong>Lessons 1–5:</strong> Have your child sound out the story{' '}
+              <strong>word by word</strong>, saying the actual word at the end of each word. Then
+              you read the whole story back to them like a <strong>storyteller—with expression
+              and intonation</strong>.
+            </li>
+            <li>
+              <strong>Lessons 6–10:</strong> Have your child sound out any tricky words first, then{' '}
+              <strong>read each full sentence</strong> themselves. Pause at the end of each
+              sentence to ask fun or silly questions!
+            </li>
+          </ul>
           <p>
             You may also notice wider spaces between words in early lessons—this is intentional so
             beginners can clearly see that each word is separate, before spacing narrows to normal
@@ -205,6 +234,14 @@ export function HelpModal({ open, onClose }: Props) {
             mispronounce a sound or short word. Parents should model the correct sound directly (or
             record your own in <strong>⚙️ → Record Sounds</strong>) and tap the{' '}
             <strong>Send Feedback (✉️)</strong> button at the top to report it so we can fix it!
+          </p>
+          <p>
+            <strong>Want to help?</strong> Young children often respond especially well to warm,
+            clear female voices. If you’re a native speaker and would like to contribute recordings
+            for <strong>Start Here (10 Lessons)</strong>, it would be deeply appreciated—ideally
+            all sounds and words should be recorded by the <strong>same person</strong> so the voice
+            stays consistent. Just attach your audio clips using the{' '}
+            <strong>Send Feedback (✉️)</strong> button at the top!
           </p>
           <p>
             <strong>For parents:</strong>{' '}

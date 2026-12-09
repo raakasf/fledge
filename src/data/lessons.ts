@@ -137,6 +137,16 @@ export const READING_LESSONS: ReadingLesson[] = [
         ],
       },
       {
+        id: 'l4-t3b',
+        label: '🤡 Funny Words: to, of, is',
+        kind: 'helpers',
+        helperWords: [
+          { word: 'to', note: 'Funny word! Sounds like "too", not "t-ah" — "go to bed"' },
+          { word: 'of', note: 'Funny word! Sounds like "uv", not "off" — "a cup of jam"' },
+          { word: 'is', note: 'Funny word! The "s" sounds like /z/ — "it is fun"' },
+        ],
+      },
+      {
         id: 'l4-t4',
         label: '📖 Story Time',
         kind: 'sentence',
@@ -232,6 +242,16 @@ export const READING_LESSONS: ReadingLesson[] = [
           { word: 'bike', phonemes: ['b', 'i_e', 'k'], emoji: '🚲', isSilentE: true },
           { word: 'home', phonemes: ['h', 'o_e', 'm'], emoji: '🏠', isSilentE: true },
           { word: 'cube', phonemes: ['c', 'u_e', 'b'], emoji: '🧊', isSilentE: true },
+        ],
+      },
+      {
+        id: 'l7-t2b',
+        label: '🤡 Funny Words: said, was, you',
+        kind: 'helpers',
+        helperWords: [
+          { word: 'said', note: 'Funny word! Sounds like "sed", not "say-d" — "Dad said..."' },
+          { word: 'was', note: 'Funny word! Sounds like "wuz", not "wass"' },
+          { word: 'you', note: 'Funny word! Sounds like "yoo" — "Do you see?"' },
         ],
       },
       {
