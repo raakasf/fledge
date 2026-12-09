@@ -1,4 +1,4 @@
-import { Download, HelpCircle, RotateCcw, Settings, Star, Volume2, VolumeX } from 'lucide-react';
+import { Download, HelpCircle, Mail, RotateCcw, Settings, Star, Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ExplorersModule } from './components/ExplorersModule';
 import { HelpModal } from './components/HelpModal';
@@ -159,6 +159,15 @@ export function App() {
           >
             <RotateCcw size={18} aria-hidden="true" />
           </button>
+
+          <a
+            href={`mailto:${import.meta.env.VITE_FEEDBACK_EMAIL || ''}?subject=${encodeURIComponent('Fledge Feedback')}`}
+            className="icon-btn"
+            aria-label="Send feedback"
+            title="Send Feedback"
+          >
+            <Mail size={19} aria-hidden="true" />
+          </a>
         </div>
       </header>
 
