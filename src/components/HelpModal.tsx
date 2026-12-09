@@ -58,9 +58,10 @@ export function HelpModal({ open, onClose }: Props) {
           <h3>💛 Why We Built Fledge</h3>
           <p>
             Kids start out needing a parent right beside them to read every word. Fledge was created
-            so anyone can use it for free—with no ads, no subscription model, and a strong emphasis
-            on privacy—to help you guide your child step by step until they no longer need you to
-            read for them and can take off on their own.
+            so anyone can use it for free—with no ads, no subscription model, a strong emphasis on
+            privacy, and <strong>works offline</strong> once opened (great for flights and road
+            trips!)—to help you guide your child step by step until they no longer need you to read
+            for them and can take off on their own.
           </p>
           <p>
             Giving a phone or tablet to a child is a very personal decision, and adult supervision
@@ -129,6 +130,11 @@ export function HelpModal({ open, onClose }: Props) {
               between them (e.g., <em>“mmmaaat” → “mat”</em>). If your child pauses or misses a
               sound, gently <strong>correct them immediately</strong> and have them try again right
               away.
+            </li>
+            <li>
+              <strong>Practice writing the sounds at the end:</strong> Finish up by having your child
+              write the letters/sounds they just learned on paper or a whiteboard—writing is a
+              great exercise to lock in what they hear and read!
             </li>
             <li>
               <strong>Praise, patience, hugs &amp; kisses:</strong> Learning to read can feel hard
