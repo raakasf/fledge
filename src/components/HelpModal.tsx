@@ -233,7 +233,8 @@ export function HelpModal({ open, onClose }: Props) {
             voice instead of stock computer audio. Plus, continuous phonics sounds like{' '}
             <code>/m/</code>, <code>/s/</code>, <code>/a/</code>, and <code>/sh/</code> work best
             when held smoothly for <strong>3–5 seconds</strong> (in{' '}
-            <strong>⚙️ → Record Sounds</strong>)—something synthetic TTS can’t do naturally.
+            <strong>⚙️ → Record Sounds</strong>)—something synthetic TTS can’t do naturally.{' '}
+            <em>Tip: recording on a phone usually works much better than a laptop microphone.</em>
           </p>
           <p>
             <strong>Spot an incorrect sound?</strong> Built-in computer voices can occasionally

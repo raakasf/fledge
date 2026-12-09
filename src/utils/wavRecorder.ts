@@ -1,4 +1,4 @@
-// Pure Web Audio API WAV recorder — avoids Safari MediaRecorder MP4/WebM fragmentation quirks.
+// Pure Web Audio API WAV recorder — uses AudioWorklet (off main thread) with ScriptProcessor fallback.
 
 export interface WavRecordingResult {
   blob: Blob;
@@ -9,6 +9,20 @@ export interface WavRecordingResult {
 export interface ActiveWavRecorder {
   stop: () => Promise<WavRecordingResult>;
 }
+
+const WORKLET_CODE = `
+class PcmCaptureProcessor extends AudioWorkletProcessor {
+  process(inputs) {
+    const input = inputs[0];
+    if (input && input[0] && input[0].length > 0) {
+      const copy = new Float32Array(input[0]);
+      this.port.postMessage(copy, [copy.buffer]);
+    }
+    return true;
+  }
+}
+registerProcessor('pcm-capture-processor', PcmCaptureProcessor);
+`;
 
 function encodeWav(samples: Float32Array, sampleRate: number): Blob {
   const buffer = new ArrayBuffer(44 + samples.length * 2);
@@ -55,27 +69,32 @@ export async function startWavRecording(
   const ctx = new Ctx();
   const resumePromise = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
 
+  const audioConstraints: MediaTrackConstraints & Record<string, unknown> = {
+    ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+    echoCancellation: false,
+    noiseSuppression: false,
+    autoGainControl: false,
+    voiceIsolation: false,
+    googEchoCancellation: false,
+    googNoiseSuppression: false,
+    googAutoGainControl: false,
+    googHighpassFilter: false,
+  };
+
   const stream = await navigator.mediaDevices.getUserMedia({
-    audio: {
-      ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false,
-    },
+    audio: audioConstraints,
   });
   await resumePromise;
 
   const source = ctx.createMediaStreamSource(stream);
-  const processor = ctx.createScriptProcessor(4096, 1, 1);
   const muteGain = ctx.createGain();
   // Keep a tiny non-zero gain so Safari/WebKit never suspends the graph
   muteGain.gain.value = 0.0001;
 
   const chunks: Float32Array[] = [];
   let lastLevelTs = 0;
-  processor.onaudioprocess = (ev) => {
-    const input = ev.inputBuffer.getChannelData(0);
-    chunks.push(new Float32Array(input));
+  const pushChunk = (input: Float32Array) => {
+    chunks.push(input);
     if (onLevel) {
       const now = performance.now();
       if (now - lastLevelTs < 100) return;
@@ -89,13 +108,44 @@ export async function startWavRecording(
     }
   };
 
-  source.connect(processor);
-  processor.connect(muteGain);
-  muteGain.connect(ctx.destination);
+  let cleanupNode: () => void;
+
+  if (ctx.audioWorklet) {
+    const workletBlob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+    const workletUrl = URL.createObjectURL(workletBlob);
+    try {
+      await ctx.audioWorklet.addModule(workletUrl);
+      const workletNode = new AudioWorkletNode(ctx, 'pcm-capture-processor');
+      workletNode.port.onmessage = (ev: MessageEvent<Float32Array>) => {
+        if (ev.data) pushChunk(ev.data);
+      };
+      source.connect(workletNode);
+      workletNode.connect(muteGain);
+      muteGain.connect(ctx.destination);
+      cleanupNode = () => {
+        workletNode.port.onmessage = null;
+        workletNode.disconnect();
+      };
+    } finally {
+      URL.revokeObjectURL(workletUrl);
+    }
+  } else {
+    const processor = ctx.createScriptProcessor(8192, 1, 1);
+    processor.onaudioprocess = (ev) => {
+      pushChunk(new Float32Array(ev.inputBuffer.getChannelData(0)));
+    };
+    source.connect(processor);
+    processor.connect(muteGain);
+    muteGain.connect(ctx.destination);
+    cleanupNode = () => {
+      processor.onaudioprocess = null;
+      processor.disconnect();
+    };
+  }
 
   return {
     stop: async () => {
-      processor.disconnect();
+      cleanupNode();
       source.disconnect();
       muteGain.disconnect();
       stream.getTracks().forEach((t) => t.stop());
@@ -115,7 +165,7 @@ export async function startWavRecording(
 
       // Normalize quiet mic input so playback is clear
       if (peak > 0.002 && peak < 0.75) {
-        const gain = Math.min(20, 0.8 / peak);
+        const gain = Math.min(12, 0.8 / peak);
         for (let i = 0; i < merged.length; i++) {
           merged[i] = Math.max(-1, Math.min(1, merged[i] * gain));
         }
