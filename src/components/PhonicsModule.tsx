@@ -571,15 +571,26 @@ export function PhonicsModule({
               )}
             </div>
 
-            <button
-              type="button"
-              className="nav-circle-btn"
-              onClick={handleRandomizeWord}
-              aria-label="Randomize word"
-              title="Randomize word"
-            >
-              <Shuffle size={20} aria-hidden="true" />
-            </button>
+            <div className="card-side-actions">
+              <button
+                type="button"
+                className="nav-circle-btn"
+                onClick={() => handleStepWord(1)}
+                aria-label="Next word"
+                title="Next word"
+              >
+                <ArrowRight size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="nav-circle-btn"
+                onClick={handleRandomizeWord}
+                aria-label="Randomize word"
+                title="Randomize word"
+              >
+                <Shuffle size={20} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <CardWheel

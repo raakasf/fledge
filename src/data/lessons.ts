@@ -42,7 +42,7 @@ export const READING_LESSONS: ReadingLesson[] = [
         words: [
           { word: 'at', phonemes: ['a', 't'], emoji: '📍' },
           { word: 'sat', phonemes: ['s', 'a', 't'], emoji: '🪑' },
-          { word: 'mat', phonemes: ['m', 'a', 't'], emoji: '🧘' },
+          { word: 'mat', phonemes: ['m', 'a', 't'], emoji: '🟫' },
           { word: 'sad', phonemes: ['s', 'a', 'd'], emoji: '😢' },
           { word: 'dad', phonemes: ['d', 'a', 'd'], emoji: '👨' },
           { word: 'mad', phonemes: ['m', 'a', 'd'], emoji: '😠' },
@@ -212,7 +212,7 @@ export const READING_LESSONS: ReadingLesson[] = [
         id: 'l6-t4',
         label: '📖 Story Time',
         kind: 'sentence',
-        sentence: 'Stop! The green frog can jump fast!',
+        sentence: 'Stop! Look at the green frog! Can it jump fast? Yes, it hopped into the pond.',
       },
     ],
   },
@@ -246,7 +246,8 @@ export const READING_LESSONS: ReadingLesson[] = [
         id: 'l7-t4',
         label: '📖 Story Time',
         kind: 'sentence',
-        sentence: 'Dad said, "We can ride home and bake a cake."',
+        sentence:
+          'Dad smiled and said, "Grab your bike! Can we ride home and bake a big cake?" "Yes!" I shouted. We rode home fast.',
       },
     ],
   },
@@ -281,7 +282,8 @@ export const READING_LESSONS: ReadingLesson[] = [
         id: 'l8-t4',
         label: '📖 Story Time',
         kind: 'sentence',
-        sentence: 'I see the moon, a tall tree, and a bright star.',
+        sentence:
+          'Look up at the night sky! I see the moon, a tall tree, and a bright star. Do you see the owl, the clouds, and the dark hills too? What a calm, pretty night!',
       },
     ],
   },
@@ -307,7 +309,8 @@ export const READING_LESSONS: ReadingLesson[] = [
         id: 'l9-t3',
         label: '📖 Story Time',
         kind: 'sentence',
-        sentence: 'A little bird sang near the red car under a bright star.',
+        sentence:
+          'A little blue bird sat near the red car under a bright star. "Tweet, tweet!" it sang in the cool night air. Did Dad hear the happy song? Yes, he smiled, waved, and listened to every note.',
       },
     ],
   },
@@ -332,7 +335,8 @@ export const READING_LESSONS: ReadingLesson[] = [
         id: 'l10-t2',
         label: '📖 Story Time',
         kind: 'sentence',
-        sentence: 'The sun is up. I rode my bike past the red barn and played a fun game!',
+        sentence:
+          'The bright sun is up! I grabbed my bike, rode past the red barn, and waved to the cows. "Want to play a fun game?" asked Sam. "Yes, let us race to the big oak tree!" We laughed, cheered, and read our new book together.',
       },
     ],
   },

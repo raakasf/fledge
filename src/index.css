@@ -254,6 +254,12 @@ button {
   touch-action: pan-y;
 }
 
+.card-side-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
 .nav-circle-btn {
   flex: 0 0 auto;
   display: inline-flex;
@@ -1898,7 +1904,7 @@ button {
   border-radius: 50%;
   transform: translate(-50%, -50%);
   opacity: 0;
-  animation: fw-ring 0.9s ease-out var(--fw-delay, 0s) 2 forwards;
+  animation: fw-ring 0.9s ease-out var(--fw-delay, 0s) 4 forwards;
 }
 
 .fw-sparkle {
@@ -1907,7 +1913,7 @@ button {
   line-height: 1;
   opacity: 0;
   transform: translate(-50%, -50%) scale(0);
-  animation: fw-sparkle-pop 0.9s ease-out var(--fw-delay, 0s) 2 forwards;
+  animation: fw-sparkle-pop 0.9s ease-out var(--fw-delay, 0s) 4 forwards;
 }
 
 @keyframes fw-ring {

@@ -59,8 +59,8 @@ function slicePath(cx: number, cy: number, r: number, startDeg: number, endDeg: 
 }
 
 export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Props) {
-  const [remainingDeck, setRemainingDeck] = useState<WheelWordItem[]>(() => shufflePool(pool));
-  const [slices, setSlices] = useState<WheelWordItem[]>(() => drawNextSlices(remainingDeck));
+  const [queue, setQueue] = useState<WheelWordItem[]>(() => shufflePool(pool));
+  const [slices, setSlices] = useState<WheelWordItem[]>(() => drawNextSlices(queue));
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [winner, setWinner] = useState<WheelWordItem | null>(null);
@@ -90,9 +90,9 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
   const handleShuffle = () => {
     if (spinning || pool.length === 0) return;
     playTap(sfxMuted);
-    const nextDeck = remainingDeck.length === 0 ? shufflePool(pool) : shufflePool(remainingDeck);
-    setRemainingDeck(nextDeck);
-    setSlices(drawNextSlices(nextDeck));
+    const rotated = [...queue.slice(slices.length), ...slices];
+    setQueue(rotated);
+    setSlices(drawNextSlices(rotated));
     setWinner(null);
     setShowHint(false);
     setCelebrated(false);
@@ -102,9 +102,7 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
     if (spinning || pool.length === 0) return;
     playTap(sfxMuted);
 
-    const deck = remainingDeck.length > 0 ? shufflePool(remainingDeck) : shufflePool(pool);
-    setRemainingDeck(deck);
-    const nextSlices = drawNextSlices(deck);
+    const nextSlices = drawNextSlices(queue);
     const nextCount = nextSlices.length;
     const nextStepDeg = 360 / nextCount;
 
@@ -128,7 +126,11 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       const picked = nextSlices[targetIdx];
-      setRemainingDeck((prev) => prev.filter((item) => item.id !== picked.id));
+      setQueue((prev) => {
+        const rest = prev.slice(nextSlices.length);
+        const othersInSlice = nextSlices.filter((item) => item.id !== picked.id);
+        return [...rest, ...othersInSlice, picked];
+      });
       setSpinning(false);
       setWinner(picked);
       playCelebrate(sfxMuted);

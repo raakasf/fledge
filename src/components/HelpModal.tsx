@@ -128,7 +128,8 @@ export function HelpModal({ open, onClose }: Props) {
             <li>
               <strong>Practice during travel or free time:</strong> Play quick letter-sound or
               blending games out loud during car rides, walks, or wait times—kids love practicing
-              sounds without a screen too!
+              sounds without a screen too! <strong>Never use the app while driving</strong>; keep
+              your eyes on the road and play out loud instead.
             </li>
             <li>
               <strong>Print flashcards for reinforcement:</strong> Use the{' '}
@@ -156,6 +157,11 @@ export function HelpModal({ open, onClose }: Props) {
             <strong>Reveal Story Scene</strong>. Have your child read the words first (so they
             don’t guess from the picture!), then reveal the scene together, talk about what is
             happening, and ask silly or fun questions about the story!
+          </p>
+          <p>
+            You may also notice wider spaces between words in early lessons—this is intentional so
+            beginners can clearly see that each word is separate, before spacing narrows to normal
+            in later lessons.
           </p>
         </div>
 
