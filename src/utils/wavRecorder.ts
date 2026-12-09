@@ -58,7 +58,7 @@ export async function startWavRecording(
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
       ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-      echoCancellation: true,
+      echoCancellation: false,
       noiseSuppression: false,
       autoGainControl: false,
     },
@@ -72,10 +72,14 @@ export async function startWavRecording(
   muteGain.gain.value = 0.0001;
 
   const chunks: Float32Array[] = [];
+  let lastLevelTs = 0;
   processor.onaudioprocess = (ev) => {
     const input = ev.inputBuffer.getChannelData(0);
     chunks.push(new Float32Array(input));
     if (onLevel) {
+      const now = performance.now();
+      if (now - lastLevelTs < 100) return;
+      lastLevelTs = now;
       let max = 0;
       for (let i = 0; i < input.length; i += 8) {
         const v = Math.abs(input[i]);
