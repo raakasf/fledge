@@ -2,6 +2,7 @@ import { HelpCircle, RefreshCw, Sparkles, Volume2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { playCelebrate, playTap } from '../utils/sfx';
 import { speakText, type SpeakOptions } from '../utils/speech';
+import { CardFireworks } from './CardFireworks';
 
 export interface WheelWordItem {
   id: string;
@@ -31,16 +32,23 @@ const SLICE_COLORS = [
   '#e9d5ff',
 ];
 
-function pickSubset(pool: WheelWordItem[]): WheelWordItem[] {
+function shufflePool(pool: WheelWordItem[]): WheelWordItem[] {
   const copy = [...pool];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [copy[i], copy[j]] = [copy[j], copy[i]];
   }
-  return copy.slice(0, Math.min(SLICE_COUNT, copy.length));
+  return copy;
+}
+
+function drawNextSlices(deck: WheelWordItem[]): WheelWordItem[] {
+  return deck.slice(0, Math.min(SLICE_COUNT, deck.length));
 }
 
 function slicePath(cx: number, cy: number, r: number, startDeg: number, endDeg: number): string {
+  if (endDeg - startDeg >= 359.9) {
+    return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx} ${cy + r} A ${r} ${r} 0 1 1 ${cx} ${cy - r} Z`;
+  }
   const rad = (deg: number) => ((deg - 90) * Math.PI) / 180;
   const x1 = cx + r * Math.cos(rad(startDeg));
   const y1 = cy + r * Math.sin(rad(startDeg));
@@ -51,14 +59,14 @@ function slicePath(cx: number, cy: number, r: number, startDeg: number, endDeg: 
 }
 
 export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Props) {
-  const [slices, setSlices] = useState<WheelWordItem[]>(() => pickSubset(pool));
+  const [remainingDeck, setRemainingDeck] = useState<WheelWordItem[]>(() => shufflePool(pool));
+  const [slices, setSlices] = useState<WheelWordItem[]>(() => drawNextSlices(remainingDeck));
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [winner, setWinner] = useState<WheelWordItem | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [celebrated, setCelebrated] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const winnerRef = useRef<HTMLDivElement | null>(null);
 
   const count = slices.length;
   const stepDeg = 360 / count;
@@ -80,24 +88,34 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
   );
 
   const handleShuffle = () => {
-    if (spinning) return;
+    if (spinning || pool.length === 0) return;
     playTap(sfxMuted);
-    setSlices(pickSubset(pool));
+    const nextDeck = remainingDeck.length === 0 ? shufflePool(pool) : shufflePool(remainingDeck);
+    setRemainingDeck(nextDeck);
+    setSlices(drawNextSlices(nextDeck));
     setWinner(null);
     setShowHint(false);
     setCelebrated(false);
   };
 
   const handleSpin = () => {
-    if (spinning || count === 0) return;
+    if (spinning || pool.length === 0) return;
     playTap(sfxMuted);
+
+    const deck = remainingDeck.length > 0 ? shufflePool(remainingDeck) : shufflePool(pool);
+    setRemainingDeck(deck);
+    const nextSlices = drawNextSlices(deck);
+    const nextCount = nextSlices.length;
+    const nextStepDeg = 360 / nextCount;
+
+    setSlices(nextSlices);
     setSpinning(true);
     setWinner(null);
     setShowHint(false);
     setCelebrated(false);
 
-    const targetIdx = Math.floor(Math.random() * count);
-    const sliceCenter = targetIdx * stepDeg + stepDeg / 2;
+    const targetIdx = Math.floor(Math.random() * nextCount);
+    const sliceCenter = targetIdx * nextStepDeg + nextStepDeg / 2;
     // Rotate so sliceCenter aligns at 0deg (top pointer)
     const desiredMod = (360 - sliceCenter) % 360;
     const currentMod = ((rotation % 360) + 360) % 360;
@@ -109,18 +127,16 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
 
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
-      const picked = slices[targetIdx];
+      const picked = nextSlices[targetIdx];
+      setRemainingDeck((prev) => prev.filter((item) => item.id !== picked.id));
       setSpinning(false);
       setWinner(picked);
       playCelebrate(sfxMuted);
-      requestAnimationFrame(() => {
-        winnerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
     }, 3100);
   };
 
   return (
-    <div className={`wheel-game-stage ${winner ? 'has-winner' : ''}`}>
+    <div className="wheel-game-stage">
       <div className="wheel-left">
         <div className="fortune-container">
           <div className="fortune-pointer" aria-hidden="true">
@@ -195,44 +211,54 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
         </div>
       </div>
 
-      {winner && (
-        <div ref={winnerRef} className="wheel-winner-card" aria-live="polite">
-          <span className="winner-word reading-font">{winner.word}</span>
-          <p className="game-prompt">{winner.prompt}</p>
-          <div className="sight-actions">
-            <button
-              type="button"
-              className="secondary-btn"
-              onClick={() => speakText(winner.word, audioOptions)}
-            >
-              <Volume2 size={18} aria-hidden="true" /> Hear Word
-            </button>
-            <button
-              type="button"
-              className="secondary-btn"
-              onClick={() => {
-                playTap(sfxMuted);
-                setShowHint((h) => !h);
-              }}
-            >
-              <HelpCircle size={18} aria-hidden="true" /> {showHint ? 'Hide Hint' : 'Hint'}
-            </button>
-            <button
-              type="button"
-              className={`primary-action-btn ${celebrated ? 'is-done' : ''}`}
-              onClick={() => {
-                playCelebrate(sfxMuted);
-                setCelebrated(true);
-                onEarnStar(`wheel-${winner.id}`);
-              }}
-            >
-              <Sparkles size={18} aria-hidden="true" />{' '}
-              {celebrated ? 'Great Job!' : 'We Did It! (+1 ⭐)'}
-            </button>
-          </div>
-          {showHint && <p className="sentence-reveal">{winner.hint}</p>}
-        </div>
-      )}
+      <div
+        className={`wheel-winner-card ${winner ? '' : 'is-empty'} ${celebrated ? 'is-celebrating' : ''}`}
+        aria-live="polite"
+      >
+        <CardFireworks active={celebrated} />
+        {winner ? (
+          <>
+            <span className="winner-word reading-font">{winner.word}</span>
+            <p className="game-prompt">{winner.prompt}</p>
+            <div className="sight-actions">
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => speakText(winner.word, audioOptions)}
+              >
+                <Volume2 size={18} aria-hidden="true" /> Hear Word
+              </button>
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => {
+                  playTap(sfxMuted);
+                  setShowHint((h) => !h);
+                }}
+              >
+                <HelpCircle size={18} aria-hidden="true" /> {showHint ? 'Hide Hint' : 'Hint'}
+              </button>
+              <button
+                type="button"
+                className={`primary-action-btn ${celebrated ? 'is-done' : ''}`}
+                onClick={() => {
+                  playCelebrate(sfxMuted);
+                  setCelebrated(true);
+                  onEarnStar(`wheel-${winner.id}`);
+                }}
+              >
+                <Sparkles size={18} aria-hidden="true" />{' '}
+                {celebrated ? '🎉 Great Job!' : 'We Did It! (+1 ⭐)'}
+              </button>
+            </div>
+            {showHint && <p className="sentence-reveal">{winner.hint}</p>}
+          </>
+        ) : (
+          <p className="wheel-placeholder-text">
+            {spinning ? 'Spinning the wheel…' : 'Spin the wheel to land on a word!'}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

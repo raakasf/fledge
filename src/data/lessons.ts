@@ -42,7 +42,7 @@ export const READING_LESSONS: ReadingLesson[] = [
         words: [
           { word: 'at', phonemes: ['a', 't'], emoji: '📍' },
           { word: 'sat', phonemes: ['s', 'a', 't'], emoji: '🪑' },
-          { word: 'mat', phonemes: ['m', 'a', 't'], emoji: '🧶' },
+          { word: 'mat', phonemes: ['m', 'a', 't'], emoji: '🧘' },
           { word: 'sad', phonemes: ['s', 'a', 'd'], emoji: '😢' },
           { word: 'dad', phonemes: ['d', 'a', 'd'], emoji: '👨' },
           { word: 'mad', phonemes: ['m', 'a', 'd'], emoji: '😠' },

@@ -8,6 +8,7 @@ import {
 } from '../data/math';
 import { playCelebrate, playSuccess, playTap, playTryAgain } from '../utils/sfx';
 import { speakText, type SpeakOptions } from '../utils/speech';
+import { CardFireworks } from './CardFireworks';
 
 interface Props {
   audioOptions: SpeakOptions;
@@ -128,7 +129,8 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
         ))}
       </div>
 
-      <div className="math-card">
+      <div className={`math-card ${feedback === 'correct' ? 'is-celebrating' : ''}`}>
+        <CardFireworks active={feedback === 'correct'} />
         <div className="math-top-actions">
           <button
             type="button"

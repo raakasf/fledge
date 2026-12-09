@@ -4,6 +4,7 @@ import { SIGHT_WORD_LEVELS, SIGHT_WORDS, type SightWordLevel } from '../data/sig
 import { playSuccess, playTap, playTryAgain } from '../utils/sfx';
 import { speakText, type SpeakOptions } from '../utils/speech';
 import { createSwipeHandlers } from '../utils/swipe';
+import { CardFireworks } from './CardFireworks';
 import { CardWheel } from './CardWheel';
 import { DiceGamePanel } from './DiceGamePanel';
 import { WordWheelPanel } from './WordWheelPanel';
@@ -244,7 +245,8 @@ export function SightWordsModule({ audioOptions, sfxMuted, masteredIds, onEarnSt
       )}
 
       {mode === 'quiz' && (
-        <div className="quiz-panel">
+        <div className={`quiz-panel ${feedback === 'correct' ? 'is-celebrating' : ''}`}>
+          <CardFireworks active={feedback === 'correct'} />
           <button
             type="button"
             className="primary-action-btn"

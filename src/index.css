@@ -366,7 +366,14 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.mode-switch-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .spell-stage {
@@ -524,7 +531,9 @@ button {
 }
 
 .primary-action-btn.is-done {
-  background: #16a34a;
+  background: linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #eab308 100%);
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+  animation: celebrate-btn-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .secondary-btn {
@@ -1186,14 +1195,14 @@ button {
 }
 
 @media (min-width: 768px) {
-  .wheel-game-stage.has-winner {
+  .wheel-game-stage {
     flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 1.75rem;
   }
 
-  .wheel-game-stage.has-winner .wheel-winner-card {
+  .wheel-game-stage .wheel-winner-card {
     flex: 1 1 280px;
     max-width: 380px;
   }
@@ -1233,6 +1242,7 @@ button {
 .wheel-winner-card {
   width: 100%;
   max-width: 520px;
+  min-height: 220px;
   padding: 1.15rem;
   border-radius: 1.25rem;
   border: 3px solid var(--stage-accent);
@@ -1240,8 +1250,20 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.75rem;
   text-align: center;
+}
+
+.wheel-winner-card.is-empty {
+  border-style: dashed;
+  border-color: var(--border);
+}
+
+.wheel-placeholder-text {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 1rem;
 }
 
 .winner-word {
@@ -1841,5 +1863,127 @@ button {
   }
   50% {
     transform: scaleY(0.45);
+  }
+}
+
+.blend-card,
+.wheel-winner-card,
+.math-card,
+.quiz-panel,
+.dice-stage,
+.game-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.is-celebrating {
+  border-color: #16a34a !important;
+  background: radial-gradient(circle at 50% 25%, #fef9c3 0%, #dcfce7 55%, #ffffff 100%) !important;
+  box-shadow: 0 12px 30px rgba(22, 163, 74, 0.22) !important;
+  animation: celebrate-card-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.card-fireworks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.fw-burst {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  animation: fw-ring 0.9s ease-out var(--fw-delay, 0s) 2 forwards;
+}
+
+.fw-sparkle {
+  position: absolute;
+  font-size: 1.45rem;
+  line-height: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0);
+  animation: fw-sparkle-pop 0.9s ease-out var(--fw-delay, 0s) 2 forwards;
+}
+
+@keyframes fw-ring {
+  0% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 0 var(--fw-color),
+      0 -12px 0 0 var(--fw-color),
+      11px -6px 0 0 var(--fw-color),
+      11px 6px 0 0 var(--fw-color),
+      0 12px 0 0 var(--fw-color),
+      -11px 6px 0 0 var(--fw-color),
+      -11px -6px 0 0 var(--fw-color);
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    box-shadow:
+      0 0 0 0 var(--fw-color),
+      0 -48px 0 2px var(--fw-color),
+      42px -24px 0 2px var(--fw-color),
+      42px 24px 0 2px var(--fw-color),
+      0 48px 0 2px var(--fw-color),
+      -42px 24px 0 2px var(--fw-color),
+      -42px -24px 0 2px var(--fw-color);
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+}
+
+@keyframes fw-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.2) rotate(-15deg);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(-50%, -70%) scale(1.25) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -110%) scale(0.75) rotate(25deg);
+  }
+}
+
+@keyframes celebrate-card-pop {
+  0% {
+    transform: scale(0.98);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes celebrate-btn-pop {
+  0% {
+    transform: scale(0.92);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-burst,
+  .fw-sparkle,
+  .is-celebrating,
+  .primary-action-btn.is-done {
+    animation: none;
   }
 }

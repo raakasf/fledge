@@ -10,6 +10,7 @@ import { listRecordingKeys } from '../utils/audioStore';
 import { playSuccess, playTap, playTryAgain } from '../utils/sfx';
 import { speakPhoneme, speakText, stopSpeaking, type SpeakOptions } from '../utils/speech';
 import { createSwipeHandlers } from '../utils/swipe';
+import { CardFireworks } from './CardFireworks';
 import { CardWheel } from './CardWheel';
 import { DiceGamePanel } from './DiceGamePanel';
 import { LessonsPanel } from './LessonsPanel';
@@ -114,9 +115,12 @@ export function PhonicsModule({
     return arr;
   }, [targetLetters, currentWord.word, spellSeed]);
 
-  const resetSpellForWord = (word: string) => {
+  const resetSpellForWord = (word: string, shouldSpeak = spellMode) => {
     setSpellSlots(Array(word.length).fill(null));
     setSpellFeedback('idle');
+    if (shouldSpeak) {
+      speakText(word, audioOptions);
+    }
   };
 
   const quizChoices = useMemo(() => {
@@ -386,23 +390,42 @@ export function PhonicsModule({
           </div>
 
           <div className="card-stage" {...swipe}>
-            <div className="blend-card">
+            <div className={`blend-card ${spellMode && spellFeedback === 'correct' ? 'is-celebrating' : ''}`}>
+              <CardFireworks active={spellMode && spellFeedback === 'correct'} />
               <div className="blend-card-top">
                 <span className="level-badge">{currentWord.level.toUpperCase()}</span>
-                <button
-                  type="button"
-                  className={`pill-btn small-pill spell-toggle-btn ${spellMode ? 'is-active' : ''}`}
-                  aria-pressed={spellMode}
-                  onClick={() => {
-                    stopSpeaking();
-                    playTap(sfxMuted);
-                    setActivePhonemeIdx(null);
-                    setSpellMode((v) => !v);
-                    resetSpellForWord(currentWord.word);
-                  }}
-                >
-                  {spellMode ? '🧩 Blend Mode' : '🐝 Spell Mode'}
-                </button>
+                <div className="mode-switch-group" role="group" aria-label="Card mode">
+                  <button
+                    type="button"
+                    className={`pill-btn small-pill ${!spellMode ? 'is-active' : ''}`}
+                    aria-pressed={!spellMode}
+                    onClick={() => {
+                      if (!spellMode) return;
+                      stopSpeaking();
+                      playTap(sfxMuted);
+                      setActivePhonemeIdx(null);
+                      setSpellMode(false);
+                      resetSpellForWord(currentWord.word, false);
+                    }}
+                  >
+                    🧩 Blend Mode
+                  </button>
+                  <button
+                    type="button"
+                    className={`pill-btn small-pill ${spellMode ? 'is-active' : ''}`}
+                    aria-pressed={spellMode}
+                    onClick={() => {
+                      if (spellMode) return;
+                      stopSpeaking();
+                      playTap(sfxMuted);
+                      setActivePhonemeIdx(null);
+                      setSpellMode(true);
+                      resetSpellForWord(currentWord.word, true);
+                    }}
+                  >
+                    🐝 Spell Mode
+                  </button>
+                </div>
               </div>
               <span className="hero-emoji" aria-hidden="true">
                 {currentWord.emoji}
@@ -660,7 +683,8 @@ export function PhonicsModule({
       )}
 
       {mode === 'quiz' && (
-        <div className="quiz-panel">
+        <div className={`quiz-panel ${quizFeedback === 'correct' ? 'is-celebrating' : ''}`}>
+          <CardFireworks active={quizFeedback === 'correct'} />
           <button
             type="button"
             className="primary-action-btn"

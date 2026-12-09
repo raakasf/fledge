@@ -72,7 +72,12 @@ export function HelpModal({ open, onClose }: Props) {
           </p>
           <p>
             <strong>Device tip:</strong> A tablet (or larger screen) is preferred over a phone—the
-            bigger letters and cards are much easier for little eyes to read alongside you.
+            bigger letters and cards are much easier for little eyes to read alongside you. On iOS
+            (iPhone/iPad), tap <strong>Share → Add to Home Screen</strong> in Safari to launch Fledge
+            full-screen like an app (or <strong>Add to Home screen</strong> in Chrome on Android).
+            You can also mirror or cast to a TV using <strong>AirPlay</strong> (Apple TV) or{' '}
+            <strong>Chromecast</strong> so your child can read on the big screen while you tap from
+            your phone or tablet.
           </p>
           <ol>
             <li>
@@ -124,6 +129,17 @@ export function HelpModal({ open, onClose }: Props) {
               <strong>Practice during travel or free time:</strong> Play quick letter-sound or
               blending games out loud during car rides, walks, or wait times—kids love practicing
               sounds without a screen too!
+            </li>
+            <li>
+              <strong>Print flashcards for reinforcement:</strong> Use the{' '}
+              <a
+                href={`${import.meta.env.BASE_URL}fledge-flashcards.pdf`}
+                download="fledge-flashcards.pdf"
+              >
+                <strong>Download (⬇️)</strong>
+              </a>{' '}
+              button at the top to print lesson flashcards at home—great for screen-free review and
+              reinforcement.
             </li>
             <li>
               <strong>Celebrate with a sticker:</strong> Reward your child with a real sticker or

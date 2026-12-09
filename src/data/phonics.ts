@@ -87,7 +87,7 @@ type RawPhonicsItem = [string, string[], string, BlendingWord['level']];
 const RAW_PHONICS_WORDS: RawPhonicsItem[] = [
   // CVC Words
   ['sat', ['s', 'a', 't'], '🪑', 'cvc'],
-  ['mat', ['m', 'a', 't'], '🧶', 'cvc'],
+  ['mat', ['m', 'a', 't'], '🧘', 'cvc'],
   ['cat', ['c', 'a', 't'], '🐱', 'cvc'],
   ['hat', ['h', 'a', 't'], '👒', 'cvc'],
   ['bat', ['b', 'a', 't'], '🦇', 'cvc'],
