@@ -1,4 +1,4 @@
-import { HelpCircle, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowRight, HelpCircle, Sparkles, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import {
   MATH_GRADES,
@@ -8,6 +8,7 @@ import {
 } from '../data/math';
 import { playCelebrate, playSuccess, playTap, playTryAgain } from '../utils/sfx';
 import { speakText, type SpeakOptions } from '../utils/speech';
+import { CardFireworks } from './CardFireworks';
 
 interface Props {
   audioOptions: SpeakOptions;
@@ -97,6 +98,18 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
     }
   };
 
+  const handleNextQuestion = () => {
+    playTap(sfxMuted);
+    const nextIdx = questionIndex + 1;
+    setQuestionIndex(nextIdx);
+    const nextQ = generateMathQuestion(grade, nextIdx);
+    setQuestion(nextQ);
+    setShowHint(false);
+    setFeedback('idle');
+    setPopped(new Set());
+    setCounted(new Set());
+  };
+
   const activeGradeMeta = MATH_GRADES.find((g) => g.id === grade)!;
 
   return (
@@ -128,7 +141,8 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
         ))}
       </div>
 
-      <div className="math-card">
+      <div className={`math-card ${feedback === 'correct' ? 'is-celebrating' : ''}`}>
+        <CardFireworks active={feedback === 'correct'} />
         <div className="math-top-actions">
           <button
             type="button"
@@ -146,6 +160,14 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
             }}
           >
             <HelpCircle size={18} aria-hidden="true" /> {showHint ? 'Hide Hint' : 'Hint'}
+          </button>
+          <button
+            type="button"
+            className="secondary-btn"
+            onClick={handleNextQuestion}
+            aria-label="Next math question"
+          >
+            Next <ArrowRight size={18} aria-hidden="true" />
           </button>
         </div>
 

@@ -5,6 +5,7 @@ import { AFFIX_WORDS, BLENDING_WORDS } from '../data/phonics';
 import { SIGHT_WORDS } from '../data/sightWords';
 import { playCelebrate, playSuccess, playTap } from '../utils/sfx';
 import { speakPhoneme, speakText, type SpeakOptions } from '../utils/speech';
+import { CardFireworks } from './CardFireworks';
 
 export type GameAgeGroup = 'ages-2-4' | 'ages-4-6' | 'ages-6-8' | 'grades-3-4';
 
@@ -191,7 +192,8 @@ export function DiceGamePanel({ group, audioOptions, sfxMuted, onEarnStar }: Pro
   };
 
   return (
-    <div className="dice-stage">
+    <div className={`dice-stage ${celebrated ? 'is-celebrating' : ''}`}>
+      <CardFireworks active={celebrated} />
       <button
         type="button"
         className={`game-die ${rolling ? 'is-rolling' : ''}`}

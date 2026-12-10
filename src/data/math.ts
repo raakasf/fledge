@@ -96,13 +96,12 @@ export function generateMathQuestion(grade: MathGradeId, index: number): MathQue
       const a = randInt(1, 5);
       const b = randInt(1, 5);
       const ans = a + b;
-      const itemA = SUBTRACT_ITEMS[randInt(0, SUBTRACT_ITEMS.length - 1)];
-      const itemB = SUBTRACT_ITEMS[(SUBTRACT_ITEMS.indexOf(itemA) + 1) % SUBTRACT_ITEMS.length];
+      const item = SUBTRACT_ITEMS[randInt(0, SUBTRACT_ITEMS.length - 1)];
       return {
         id,
         prompt: `${a} + ${b} = ?`,
         spokenPrompt: `What is ${a} plus ${b}?`,
-        addition: { a, b, emojiA: itemA.emoji, emojiB: itemB.emoji, itemName: 'items' },
+        addition: { a, b, emojiA: item.emoji, emojiB: item.emoji, itemName: item.name },
         answer: String(ans),
         choices: makeNumericChoices(ans, 4, 1),
         hint: `Tap each one to color it and count all ${a} + ${b} together.`,
@@ -129,13 +128,12 @@ export function generateMathQuestion(grade: MathGradeId, index: number): MathQue
       const a = randInt(4, 12);
       const b = randInt(3, 20 - a);
       const ans = a + b;
-      const itemA = SUBTRACT_ITEMS[randInt(0, SUBTRACT_ITEMS.length - 1)];
-      const itemB = SUBTRACT_ITEMS[(SUBTRACT_ITEMS.indexOf(itemA) + 2) % SUBTRACT_ITEMS.length];
+      const item = SUBTRACT_ITEMS[randInt(0, SUBTRACT_ITEMS.length - 1)];
       return {
         id,
         prompt: `${a} + ${b} = ?`,
         spokenPrompt: `What is ${a} plus ${b}?`,
-        addition: { a, b, emojiA: itemA.emoji, emojiB: itemB.emoji, itemName: 'items' },
+        addition: { a, b, emojiA: item.emoji, emojiB: item.emoji, itemName: item.name },
         answer: String(ans),
         choices: makeNumericChoices(ans, 5, 2),
         hint: `Tap each one to color it and count all ${a} + ${b} together.`,

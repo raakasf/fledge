@@ -163,11 +163,11 @@ export function SettingsModal({ open, tab, onTabChange, progress, onUpdate, onCl
     const result = await speakText('apple', audioOpts);
     const labels: Record<string, string> = {
       recording: 'Played your custom recording for "apple".',
-      static: 'Played pre-generated Kokoro MP3 (/audio/words/apple.mp3).',
-      kokoro: 'Played via live Kokoro HTTP API.',
+      static: 'Played built-in audio (/audio/words/apple.mp3).',
+      kokoro: 'Played via custom AI speech endpoint.',
       browser: 'Played via Browser Web Speech.',
       'kokoro-fallback':
-        'Kokoro HTTP API unreachable (Wyoming TCP on 10210 is not HTTP) — fell back to Browser Web Speech.',
+        'AI speech endpoint unreachable — fell back to Browser Web Speech.',
       muted: 'Audio is muted.',
     };
     setTestStatus(labels[result] ?? result);
@@ -184,7 +184,7 @@ export function SettingsModal({ open, tab, onTabChange, progress, onUpdate, onCl
         <div>
           <h2 id={titleId}>Parent Settings & Voice Studio</h2>
           <p className="module-sub">
-            Configure Kokoro/Piper TTS or record your own voice for all 44 phonics sounds.
+            Configure speech settings or record your own voice for all 44 phonics sounds.
           </p>
         </div>
         <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings">
@@ -225,9 +225,9 @@ export function SettingsModal({ open, tab, onTabChange, progress, onUpdate, onCl
                 onUpdate({ audioBackend: e.target.value as AudioBackend });
               }}
             >
-              <option value="auto">Auto (Recordings → Generated Kokoro MP3s → Browser)</option>
+              <option value="auto">Auto (Recordings → Built-in Audio → Browser)</option>
               <option value="browser">Browser Web Speech Only</option>
-              <option value="kokoro">Live Kokoro HTTP API (requires HTTP endpoint)</option>
+              <option value="kokoro">Custom AI Speech Endpoint (Advanced)</option>
             </select>
           </div>
 
@@ -254,7 +254,12 @@ export function SettingsModal({ open, tab, onTabChange, progress, onUpdate, onCl
 
           <div className="field-row">
             <div className="field-group">
-              <label htmlFor="kokoro-url">Kokoro HTTP Endpoint URL</label>
+              <label htmlFor="kokoro-url">
+                AI Speech Endpoint (Advanced){' '}
+                <span className="helper-note" title="For advanced users: optional self-hosted OpenAI-compatible /v1/audio/speech URL (e.g., Kokoro or Piper). Leave default when using Auto.">
+                  — for advanced users
+                </span>
+              </label>
               <input
                 id="kokoro-url"
                 type="url"
@@ -265,7 +270,7 @@ export function SettingsModal({ open, tab, onTabChange, progress, onUpdate, onCl
             </div>
 
             <div className="field-group">
-              <label htmlFor="kokoro-voice">Kokoro Voice</label>
+              <label htmlFor="kokoro-voice">AI Speech Voice (Advanced)</label>
               <input
                 id="kokoro-voice"
                 type="text"

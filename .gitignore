@@ -26,3 +26,4 @@ dist-ssr
 # Generated Kokoro/Piper word audio & local parent recordings
 # public/audio/words/
 recordings/
+.wrangler/tmp/
