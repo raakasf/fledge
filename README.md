@@ -1,6 +1,6 @@
 # Fledge 🐣
 
-**Live Demo:** https://a42709f3.fledge-4rm.pages.dev  
+**Live Demo:** https://fledge.raakasf.workers.dev  
 **License:** GNU GPLv3 ([LICENSE](./LICENSE))
 
 Free, ad-free, open-source, offline-ready learning PWA built around a simple goal: **learn together with parents first, then set kids free to read and solve on their own** (Ages 2 to Grade 4).
