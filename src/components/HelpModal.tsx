@@ -58,10 +58,18 @@ export function HelpModal({ open, onClose }: Props) {
           <h3>💛 Why We Built Fledge</h3>
           <p>
             Kids start out needing a parent right beside them to read every word. Fledge was created
-            so anyone can use it for free—with no ads, no subscription model, a strong emphasis on
-            privacy, and <strong>works offline</strong> once opened (great for flights and road
-            trips!)—to help you guide your child step by step until they no longer need you to read
-            for them and can take off on their own.
+            so anyone can use it for free—
+            <a
+              href="https://github.com/raakasf/fledge"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <strong>open-source</strong>
+            </a>{' '}
+            (GPLv3), with no ads, no subscription model, a strong emphasis on privacy, and{' '}
+            <strong>works offline</strong> once opened (great for flights and road trips!)—to help
+            you guide your child step by step until they no longer need you to read for them and can
+            take off on their own.
           </p>
           <p>
             Giving a phone or tablet to a child is a very personal decision, and adult supervision
