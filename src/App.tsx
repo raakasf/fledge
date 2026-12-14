@@ -33,6 +33,12 @@ export function App() {
   const [scrollLocked, setScrollLocked] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(() => progress.sessionTimerMinutes * 60);
   const [timerRunning, setTimerRunning] = useState(false);
+  const [unlockChallenge, setUnlockChallenge] = useState<{ a: number; b: number }>(() => ({
+    a: 6,
+    b: 7,
+  }));
+  const [unlockInput, setUnlockInput] = useState('');
+  const [unlockError, setUnlockError] = useState(false);
   const mainRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -54,7 +60,14 @@ export function App() {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           setTimerRunning(false);
+          stopSpeaking();
           playCelebrate(progress.sfxMuted);
+          setUnlockChallenge({
+            a: Math.floor(Math.random() * 7) + 6,
+            b: Math.floor(Math.random() * 7) + 3,
+          });
+          setUnlockInput('');
+          setUnlockError(false);
           return 0;
         }
         return prev - 1;
@@ -63,10 +76,9 @@ export function App() {
     return () => clearInterval(id);
   }, [timerRunning, progress.sfxMuted]);
 
-  const formatClock = (totalSec: number) => {
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const formatMinutes = (totalSec: number) => {
+    const mins = Math.ceil(totalSec / 60);
+    return `${mins} min`;
   };
 
   const activeStageMeta = STAGES.find((s) => s.id === progress.activeStage) ?? STAGES[0];
@@ -313,7 +325,7 @@ export function App() {
         <div className={`floating-timer ${secondsLeft === 0 ? 'is-done' : ''}`}>
           <Timer size={16} aria-hidden="true" />
           <span className="floating-timer-readout" aria-live="off">
-            {secondsLeft === 0 ? "Time's up!" : formatClock(secondsLeft)}
+            {secondsLeft === 0 ? "Time's up!" : formatMinutes(secondsLeft)}
           </span>
           <button
             type="button"
@@ -347,6 +359,68 @@ export function App() {
           </button>
         </div>
       </div>
+
+      {secondsLeft === 0 && (
+        <div
+          className="session-lock-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="session-lock-title"
+        >
+          <div className="session-lock-card">
+            <span className="session-lock-emoji" aria-hidden="true">
+              ⏰
+            </span>
+            <h2 id="session-lock-title">Time’s Up!</h2>
+            <p className="module-sub">
+              Great learning today! Time for a screen break—hand the device back to a parent.
+            </p>
+            <form
+              className="parent-gate-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const expected = unlockChallenge.a * unlockChallenge.b;
+                if (Number(unlockInput.trim()) === expected) {
+                  playTap(progress.sfxMuted);
+                  setTimerRunning(false);
+                  setSecondsLeft(progress.sessionTimerMinutes * 60);
+                  setUnlockInput('');
+                  setUnlockError(false);
+                } else {
+                  setUnlockError(true);
+                }
+              }}
+            >
+              <label htmlFor="parent-unlock-input" className="parent-gate-label">
+                Parent Unlock: What is {unlockChallenge.a} × {unlockChallenge.b}?
+              </label>
+              <div className="parent-gate-row">
+                <input
+                  id="parent-unlock-input"
+                  type="number"
+                  inputMode="numeric"
+                  className="parent-gate-input"
+                  value={unlockInput}
+                  onChange={(e) => {
+                    setUnlockInput(e.target.value);
+                    if (unlockError) setUnlockError(false);
+                  }}
+                  placeholder="?"
+                  autoFocus
+                />
+                <button type="submit" className="primary-action-btn">
+                  Unlock ({progress.sessionTimerMinutes} min)
+                </button>
+              </div>
+              {unlockError && (
+                <p className="quiz-msg is-no" role="alert">
+                  Not quite—try again!
+                </p>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

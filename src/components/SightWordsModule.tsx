@@ -87,9 +87,11 @@ export function SightWordsModule({ audioOptions, sfxMuted, masteredIds, onEarnSt
       onEarnStar(quizTarget.id);
       speakText(`Yes! ${quizTarget.word}`, audioOptions);
       setTimeout(() => {
+        const nextIdx = (quizIdx + 1) % words.length;
         setFeedback('idle');
-        setQuizIdx((prev) => prev + 1);
-      }, 1000);
+        setQuizIdx(nextIdx);
+        speakText(words[nextIdx].word, audioOptions);
+      }, 1100);
     } else {
       playTryAgain(sfxMuted);
       setFeedback('wrong');
@@ -258,10 +260,13 @@ export function SightWordsModule({ audioOptions, sfxMuted, masteredIds, onEarnSt
           <div className="choice-grid">
             {quizChoices.map((choice) => (
               <button
-                key={choice.id}
+                key={`${quizIdx}-${choice.id}`}
                 type="button"
                 className="choice-card"
-                onClick={() => handleQuizPick(choice.id)}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  handleQuizPick(choice.id);
+                }}
               >
                 <span className="choice-word">{choice.word}</span>
               </button>

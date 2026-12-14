@@ -233,9 +233,11 @@ export function PhonicsModule({
       onEarnStar(`quiz-${quizTarget.id}`);
       speakText(`Great job! ${quizTarget.word}`, audioOptions);
       setTimeout(() => {
+        const nextIdx = (quizIdx + 1) % BLENDING_WORDS.length;
         setQuizFeedback('idle');
-        setQuizIdx((prev) => prev + 1);
-      }, 1100);
+        setQuizIdx(nextIdx);
+        speakText(BLENDING_WORDS[nextIdx].word, audioOptions);
+      }, 1200);
     } else {
       playTryAgain(sfxMuted);
       setQuizFeedback('wrong');
@@ -707,14 +709,14 @@ export function PhonicsModule({
           <div className="choice-grid">
             {quizChoices.map((choice) => (
               <button
-                key={choice.id}
+                key={`${quizIdx}-${choice.id}`}
                 type="button"
                 className="choice-card"
-                onClick={() => handleQuizPick(choice.id)}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  handleQuizPick(choice.id);
+                }}
               >
-                <span className="choice-emoji" aria-hidden="true">
-                  {choice.emoji}
-                </span>
                 <span className="choice-word">{choice.word}</span>
               </button>
             ))}

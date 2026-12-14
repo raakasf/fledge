@@ -240,22 +240,24 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
           </button>
         </div>
 
-        <div className="sight-actions">
+        <div className="sight-actions wheel-actions">
           <button
             type="button"
             className="primary-action-btn"
             onClick={handleSpin}
             disabled={spinning}
+            aria-label="Spin the word wheel"
           >
-            🎡 {spinning ? 'Spinning...' : 'Spin the Wheel!'}
+            🎡 {spinning ? 'Spinning...' : 'Spin!'}
           </button>
           <button
             type="button"
             className="secondary-btn"
             onClick={handleShuffle}
             disabled={spinning}
+            aria-label="Draw 10 new words"
           >
-            <RefreshCw size={17} aria-hidden="true" /> New 10 Words
+            <RefreshCw size={17} aria-hidden="true" /> New 10
           </button>
         </div>
       </div>
