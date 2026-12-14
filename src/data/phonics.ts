@@ -216,6 +216,11 @@ const RAW_PHONICS_WORDS: RawPhonicsItem[] = [
   ['king', ['k', 'i', 'ng'], '👑', 'digraphs'],
   ['sing', ['s', 'i', 'ng'], '🎤', 'digraphs'],
   ['wing', ['w', 'i', 'ng'], '🪽', 'digraphs'],
+  ['shelf', ['sh', 'e', 'l', 'f'], '🗄️', 'digraphs'],
+  ['shirt', ['sh', 'ir', 't'], '👕', 'digraphs'],
+  ['short', ['sh', 'or', 't'], '🩳', 'digraphs'],
+  ['chick', ['ch', 'i', 'ck'], '🐥', 'digraphs'],
+  ['thorn', ['th', 'or', 'n'], '🌹', 'digraphs'],
 
   // Silent-E
   ['cake', ['c', 'a_e', 'k'], '🍰', 'silent-e'],
@@ -233,6 +238,16 @@ const RAW_PHONICS_WORDS: RawPhonicsItem[] = [
   ['rose', ['r', 'o_e', 's'], '🌹', 'silent-e'],
   ['cube', ['c', 'u_e', 'b'], '🧊', 'silent-e'],
   ['tube', ['t', 'u_e', 'b'], '🧪', 'silent-e'],
+  ['shape', ['sh', 'a_e', 'p'], '🔷', 'silent-e'],
+  ['shame', ['sh', 'a_e', 'm'], '😳', 'silent-e'],
+  ['whale', ['wh', 'a_e', 'l'], '🐳', 'silent-e'],
+  ['grape', ['g', 'r', 'a_e', 'p'], '🍇', 'silent-e'],
+  ['plane', ['p', 'l', 'a_e', 'n'], '✈️', 'silent-e'],
+  ['snake', ['s', 'n', 'a_e', 'k'], '🐍', 'silent-e'],
+  ['smile', ['s', 'm', 'i_e', 'l'], '😄', 'silent-e'],
+  ['slide', ['s', 'l', 'i_e', 'd'], '🛝', 'silent-e'],
+  ['stone', ['s', 't', 'o_e', 'n'], '🪨', 'silent-e'],
+  ['flute', ['f', 'l', 'u_e', 't'], '🎶', 'silent-e'],
 
   // Vowel Teams
   ['tree', ['t', 'r', 'ee'], '🌳', 'vowel-teams'],
@@ -248,6 +263,14 @@ const RAW_PHONICS_WORDS: RawPhonicsItem[] = [
   ['coat', ['c', 'oa', 't'], '🧥', 'vowel-teams'],
   ['cow', ['c', 'ow'], '🐄', 'vowel-teams'],
   ['coin', ['c', 'oi', 'n'], '🪙', 'vowel-teams'],
+  ['sheep', ['sh', 'ee', 'p'], '🐑', 'vowel-teams'],
+  ['sleep', ['s', 'l', 'ee', 'p'], '😴', 'vowel-teams'],
+  ['green', ['g', 'r', 'ee', 'n'], '💚', 'vowel-teams'],
+  ['broom', ['b', 'r', 'oo', 'm'], '🧹', 'vowel-teams'],
+  ['snail', ['s', 'n', 'ai', 'l'], '🐌', 'vowel-teams'],
+  ['toast', ['t', 'oa', 's', 't'], '🍞', 'vowel-teams'],
+  ['clown', ['c', 'l', 'ow', 'n'], '🤡', 'vowel-teams'],
+  ['crown', ['c', 'r', 'ow', 'n'], '👑', 'vowel-teams'],
 
   // R-Controlled
   ['car', ['c', 'ar'], '🚗', 'r-controlled'],
@@ -260,6 +283,14 @@ const RAW_PHONICS_WORDS: RawPhonicsItem[] = [
   ['fork', ['f', 'or', 'k'], '🍴', 'r-controlled'],
   ['corn', ['c', 'or', 'n'], '🌽', 'r-controlled'],
   ['horn', ['h', 'or', 'n'], '📯', 'r-controlled'],
+  ['shark', ['sh', 'ar', 'k'], '🦈', 'r-controlled'],
+  ['sharp', ['sh', 'ar', 'p'], '✂️', 'r-controlled'],
+  ['shard', ['sh', 'ar', 'd'], '🪨', 'r-controlled'],
+  ['scarf', ['s', 'c', 'ar', 'f'], '🧣', 'r-controlled'],
+  ['spark', ['s', 'p', 'ar', 'k'], '✨', 'r-controlled'],
+  ['chart', ['ch', 'ar', 't'], '📊', 'r-controlled'],
+  ['storm', ['s', 't', 'or', 'm'], '⛈️', 'r-controlled'],
+  ['sport', ['s', 'p', 'or', 't'], '🏀', 'r-controlled'],
 ];
 
 export const BLENDING_WORDS: BlendingWord[] = RAW_PHONICS_WORDS.map(

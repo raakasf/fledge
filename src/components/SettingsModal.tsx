@@ -296,6 +296,21 @@ export function SettingsModal({ open, tab, onTabChange, progress, onUpdate, onCl
             />
           </div>
 
+          <div className="field-group">
+            <label htmlFor="session-timer">
+              Session Timer (minutes): {progress.sessionTimerMinutes} min
+            </label>
+            <input
+              id="session-timer"
+              type="range"
+              min="1"
+              max="60"
+              step="1"
+              value={progress.sessionTimerMinutes}
+              onChange={(e) => onUpdate({ sessionTimerMinutes: Number(e.target.value) })}
+            />
+          </div>
+
           <div className="checkbox-row">
             <label className="checkbox-label">
               <input
