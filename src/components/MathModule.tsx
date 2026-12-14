@@ -1,4 +1,4 @@
-import { ArrowRight, HelpCircle, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowRight, Sparkles, Volume2 } from 'lucide-react';
 import { useState } from 'react';
 import {
   MATH_GRADES,
@@ -22,7 +22,6 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
   const [question, setQuestion] = useState<MathQuestion>(() =>
     generateMathQuestion('preschool', 0)
   );
-  const [showHint, setShowHint] = useState(false);
   const [streak, setStreak] = useState(0);
   const [feedback, setFeedback] = useState<'idle' | 'correct' | 'wrong'>('idle');
   const [popped, setPopped] = useState<Set<number>>(new Set());
@@ -33,7 +32,6 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
     setGrade(nextGrade);
     setQuestionIndex(0);
     setStreak(0);
-    setShowHint(false);
     setFeedback('idle');
     setPopped(new Set());
     setCounted(new Set());
@@ -86,7 +84,6 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
         const nextIdx = questionIndex + 1;
         setQuestionIndex(nextIdx);
         setQuestion(generateMathQuestion(grade, nextIdx));
-        setShowHint(false);
         setFeedback('idle');
         setPopped(new Set());
         setCounted(new Set());
@@ -104,7 +101,6 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
     setQuestionIndex(nextIdx);
     const nextQ = generateMathQuestion(grade, nextIdx);
     setQuestion(nextQ);
-    setShowHint(false);
     setFeedback('idle');
     setPopped(new Set());
     setCounted(new Set());
@@ -150,16 +146,6 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
             onClick={() => speakText(question.spokenPrompt, audioOptions)}
           >
             <Volume2 size={18} aria-hidden="true" /> Read Aloud
-          </button>
-          <button
-            type="button"
-            className="secondary-btn"
-            onClick={() => {
-              playTap(sfxMuted);
-              setShowHint((h) => !h);
-            }}
-          >
-            <HelpCircle size={18} aria-hidden="true" /> {showHint ? 'Hide Hint' : 'Hint'}
           </button>
           <button
             type="button"
@@ -249,8 +235,6 @@ export function MathModule({ audioOptions, sfxMuted, onEarnStar }: Props) {
             </div>
           </div>
         )}
-
-        {showHint && <p className="hint-box">{question.hint}</p>}
 
         <div className="choice-grid">
           {question.choices.map((choice) => (

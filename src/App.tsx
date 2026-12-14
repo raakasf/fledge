@@ -1,4 +1,18 @@
-import { Download, HelpCircle, Mail, RotateCcw, Settings, Star, Volume2, VolumeX } from 'lucide-react';
+import {
+  Download,
+  HelpCircle,
+  Lock,
+  Mail,
+  Pause,
+  Play,
+  RotateCcw,
+  Settings,
+  Star,
+  Timer,
+  Unlock,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ExplorersModule } from './components/ExplorersModule';
 import { HelpModal } from './components/HelpModal';
@@ -8,7 +22,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { SightWordsModule } from './components/SightWordsModule';
 import { STAGES } from './data/stages';
 import { loadProgress, saveProgress, type ProgressState, type StageId } from './utils/progress';
-import { playTap } from './utils/sfx';
+import { playCelebrate, playTap } from './utils/sfx';
 import { stopSpeaking, type SpeakOptions } from './utils/speech';
 
 export function App() {
@@ -16,11 +30,44 @@ export function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<'audio' | 'recorder'>('audio');
   const [helpOpen, setHelpOpen] = useState(true);
+  const [scrollLocked, setScrollLocked] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(() => progress.sessionTimerMinutes * 60);
+  const [timerRunning, setTimerRunning] = useState(false);
   const mainRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     saveProgress(progress);
   }, [progress]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('is-scroll-locked', scrollLocked);
+    document.body.classList.toggle('is-scroll-locked', scrollLocked);
+    return () => {
+      document.documentElement.classList.remove('is-scroll-locked');
+      document.body.classList.remove('is-scroll-locked');
+    };
+  }, [scrollLocked]);
+
+  useEffect(() => {
+    if (!timerRunning) return;
+    const id = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setTimerRunning(false);
+          playCelebrate(progress.sfxMuted);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(id);
+  }, [timerRunning, progress.sfxMuted]);
+
+  const formatClock = (totalSec: number) => {
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  };
 
   const activeStageMeta = STAGES.find((s) => s.id === progress.activeStage) ?? STAGES[0];
 
@@ -237,11 +284,69 @@ export function App() {
         tab={settingsTab}
         onTabChange={setSettingsTab}
         progress={progress}
-        onUpdate={(patch) => setProgress((prev) => ({ ...prev, ...patch }))}
+        onUpdate={(patch) => {
+          setProgress((prev) => ({ ...prev, ...patch }));
+          if (typeof patch.sessionTimerMinutes === 'number' && !timerRunning) {
+            setSecondsLeft(patch.sessionTimerMinutes * 60);
+          }
+        }}
         onClose={() => setSettingsOpen(false)}
       />
 
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+      <div className="floating-controls" role="region" aria-label="Scroll lock and session timer">
+        <button
+          type="button"
+          className={`floating-btn ${scrollLocked ? 'is-locked' : ''}`}
+          aria-pressed={scrollLocked}
+          onClick={() => {
+            playTap(progress.sfxMuted);
+            setScrollLocked((v) => !v);
+          }}
+          title={scrollLocked ? 'Unlock page scrolling' : 'Lock page scrolling'}
+        >
+          {scrollLocked ? <Lock size={16} aria-hidden="true" /> : <Unlock size={16} aria-hidden="true" />}
+          <span>{scrollLocked ? 'Locked' : 'Scroll Lock'}</span>
+        </button>
+
+        <div className={`floating-timer ${secondsLeft === 0 ? 'is-done' : ''}`}>
+          <Timer size={16} aria-hidden="true" />
+          <span className="floating-timer-readout" aria-live="off">
+            {secondsLeft === 0 ? "Time's up!" : formatClock(secondsLeft)}
+          </span>
+          <button
+            type="button"
+            className="floating-icon-btn"
+            onClick={() => {
+              playTap(progress.sfxMuted);
+              if (secondsLeft === 0) {
+                setSecondsLeft(progress.sessionTimerMinutes * 60);
+                setTimerRunning(true);
+              } else {
+                setTimerRunning((r) => !r);
+              }
+            }}
+            aria-label={timerRunning ? 'Pause timer' : 'Start timer'}
+            title={timerRunning ? 'Pause timer' : 'Start timer'}
+          >
+            {timerRunning ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="floating-icon-btn"
+            onClick={() => {
+              playTap(progress.sfxMuted);
+              setTimerRunning(false);
+              setSecondsLeft(progress.sessionTimerMinutes * 60);
+            }}
+            aria-label="Reset timer"
+            title={`Reset timer (${progress.sessionTimerMinutes} min)`}
+          >
+            <RotateCcw size={14} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

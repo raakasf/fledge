@@ -14,6 +14,7 @@ export interface ProgressState {
   kokoroUrl: string;
   kokoroVoice: string;
   masteredIds: string[];
+  sessionTimerMinutes: number;
 }
 
 const STORAGE_KEY = 'sproutlearn_progress_v1';
@@ -29,6 +30,7 @@ const DEFAULT_STATE: ProgressState = {
   kokoroUrl: 'http://localhost:8880/v1/audio/speech',
   kokoroVoice: 'af_bella',
   masteredIds: [],
+  sessionTimerMinutes: 20,
 };
 
 export function loadProgress(): ProgressState {
@@ -50,6 +52,12 @@ export function loadProgress(): ProgressState {
       kokoroVoice:
         typeof parsed.kokoroVoice === 'string' ? parsed.kokoroVoice : DEFAULT_STATE.kokoroVoice,
       masteredIds: Array.isArray(parsed.masteredIds) ? parsed.masteredIds : [],
+      sessionTimerMinutes:
+        typeof parsed.sessionTimerMinutes === 'number' &&
+        parsed.sessionTimerMinutes >= 1 &&
+        parsed.sessionTimerMinutes <= 120
+          ? Math.round(parsed.sessionTimerMinutes)
+          : 20,
     };
   } catch {
     return DEFAULT_STATE;

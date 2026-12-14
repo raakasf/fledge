@@ -1,4 +1,4 @@
-import { HelpCircle, RefreshCw, Sparkles, Volume2 } from 'lucide-react';
+import { RefreshCw, Sparkles, Volume2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { playCelebrate, playTap } from '../utils/sfx';
 import { speakText, type SpeakOptions } from '../utils/speech';
@@ -59,17 +59,25 @@ function slicePath(cx: number, cy: number, r: number, startDeg: number, endDeg: 
 }
 
 export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Props) {
+  const [lengthFilter, setLengthFilter] = useState<'all' | 3 | 4 | 5>('all');
   const [queue, setQueue] = useState<WheelWordItem[]>(() => shufflePool(pool));
   const [slices, setSlices] = useState<WheelWordItem[]>(() => drawNextSlices(queue));
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [winner, setWinner] = useState<WheelWordItem | null>(null);
-  const [showHint, setShowHint] = useState(false);
   const [celebrated, setCelebrated] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const filteredPool = useMemo(
+    () =>
+      lengthFilter === 'all'
+        ? pool
+        : pool.filter((item) => item.word.trim().length === lengthFilter),
+    [pool, lengthFilter]
+  );
+
   const count = slices.length;
-  const stepDeg = 360 / count;
+  const stepDeg = count > 0 ? 360 / count : 360;
 
   const sliceData = useMemo(
     () =>
@@ -87,19 +95,33 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
     [slices, stepDeg]
   );
 
+  const handleFilterChange = (nextFilter: 'all' | 3 | 4 | 5) => {
+    if (spinning || nextFilter === lengthFilter) return;
+    playTap(sfxMuted);
+    const nextPool =
+      nextFilter === 'all'
+        ? pool
+        : pool.filter((item) => item.word.trim().length === nextFilter);
+    const shuffled = shufflePool(nextPool);
+    setLengthFilter(nextFilter);
+    setQueue(shuffled);
+    setSlices(drawNextSlices(shuffled));
+    setWinner(null);
+    setCelebrated(false);
+  };
+
   const handleShuffle = () => {
-    if (spinning || pool.length === 0) return;
+    if (spinning || filteredPool.length === 0) return;
     playTap(sfxMuted);
     const rotated = [...queue.slice(slices.length), ...slices];
     setQueue(rotated);
     setSlices(drawNextSlices(rotated));
     setWinner(null);
-    setShowHint(false);
     setCelebrated(false);
   };
 
   const handleSpin = () => {
-    if (spinning || pool.length === 0) return;
+    if (spinning || filteredPool.length === 0) return;
     playTap(sfxMuted);
 
     const nextSlices = drawNextSlices(queue);
@@ -109,7 +131,6 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
     setSlices(nextSlices);
     setSpinning(true);
     setWinner(null);
-    setShowHint(false);
     setCelebrated(false);
 
     const targetIdx = Math.floor(Math.random() * nextCount);
@@ -133,12 +154,38 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
       });
       setSpinning(false);
       setWinner(picked);
-      playCelebrate(sfxMuted);
+      speakText(picked.word, audioOptions);
     }, 3100);
   };
 
   return (
-    <div className="wheel-game-stage">
+    <div className="wheel-wrapper">
+      <div className="pill-row" role="group" aria-label="Filter wheel words by letter count">
+        {(
+          [
+            ['all', 'All'],
+            [3, '3 Letters'],
+            [4, '4 Letters'],
+            [5, '5 Letters'],
+          ] as const
+        ).map(([val, label]) => {
+          const hasWords =
+            val === 'all' || pool.some((item) => item.word.trim().length === val);
+          return (
+            <button
+              key={String(val)}
+              type="button"
+              className={`pill-btn small-pill ${lengthFilter === val ? 'is-active' : ''}`}
+              disabled={spinning || !hasWords}
+              onClick={() => handleFilterChange(val)}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="wheel-game-stage">
       <div className="wheel-left">
         <div className="fortune-container">
           <div className="fortune-pointer" aria-hidden="true">
@@ -232,16 +279,6 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
               </button>
               <button
                 type="button"
-                className="secondary-btn"
-                onClick={() => {
-                  playTap(sfxMuted);
-                  setShowHint((h) => !h);
-                }}
-              >
-                <HelpCircle size={18} aria-hidden="true" /> {showHint ? 'Hide Hint' : 'Hint'}
-              </button>
-              <button
-                type="button"
                 className={`primary-action-btn ${celebrated ? 'is-done' : ''}`}
                 onClick={() => {
                   playCelebrate(sfxMuted);
@@ -253,7 +290,6 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
                 {celebrated ? '🎉 Great Job!' : 'We Did It! (+1 ⭐)'}
               </button>
             </div>
-            {showHint && <p className="sentence-reveal">{winner.hint}</p>}
           </>
         ) : (
           <p className="wheel-placeholder-text">
@@ -261,6 +297,7 @@ export function WordWheelPanel({ pool, audioOptions, sfxMuted, onEarnStar }: Pro
           </p>
         )}
       </div>
+    </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { Dices, HelpCircle, Sparkles, Volume2 } from 'lucide-react';
+import { Dices, Sparkles, Volume2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { EXPLORER_CATEGORIES } from '../data/explorers';
 import { AFFIX_WORDS, BLENDING_WORDS } from '../data/phonics';
@@ -144,7 +144,6 @@ function pickRandomFace(group: GameAgeGroup): DieFace {
 export function DiceGamePanel({ group, audioOptions, sfxMuted, onEarnStar }: Props) {
   const [face, setFace] = useState<DieFace>(() => pickRandomFace(group));
   const [rolling, setRolling] = useState(false);
-  const [showHint, setShowHint] = useState(false);
   const [celebrated, setCelebrated] = useState(false);
   const rollIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const rollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -168,7 +167,6 @@ export function DiceGamePanel({ group, audioOptions, sfxMuted, onEarnStar }: Pro
     if (rolling) return;
     playTap(sfxMuted);
     setRolling(true);
-    setShowHint(false);
     setCelebrated(false);
 
     rollIntervalRef.current = setInterval(() => {
@@ -228,17 +226,6 @@ export function DiceGamePanel({ group, audioOptions, sfxMuted, onEarnStar }: Pro
 
         <button
           type="button"
-          className="secondary-btn"
-          onClick={() => {
-            playTap(sfxMuted);
-            setShowHint((h) => !h);
-          }}
-        >
-          <HelpCircle size={18} aria-hidden="true" /> {showHint ? 'Hide Hint' : 'Hint'}
-        </button>
-
-        <button
-          type="button"
           className={`primary-action-btn ${celebrated ? 'is-done' : ''}`}
           onClick={handleSuccess}
           disabled={rolling}
@@ -247,8 +234,6 @@ export function DiceGamePanel({ group, audioOptions, sfxMuted, onEarnStar }: Pro
           {celebrated ? 'Awesome! Roll Again' : 'We Did It! (+1 ⭐)'}
         </button>
       </div>
-
-      {showHint && <p className="sentence-reveal">{face.hint}</p>}
     </div>
   );
 }
